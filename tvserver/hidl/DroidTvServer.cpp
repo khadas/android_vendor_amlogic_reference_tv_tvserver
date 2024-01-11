@@ -328,8 +328,8 @@ Return<int32_t> DroidTvServer::getCurrentVirtualSourceInput() {
     return mTvServiceIntf->getCurrentVirtualSourceInput();
 }
 
-Return<int32_t> DroidTvServer::dtvSetAudioChannleMod(int32_t audioChannelIdx) {
-    return mTvServiceIntf->dtvSetAudioChannleMod(audioChannelIdx);
+Return<int32_t> DroidTvServer::dtvSetAudioChannelMod(int32_t audioChannelIdx) {
+    return mTvServiceIntf->dtvSetAudioChannelMod(audioChannelIdx);
 }
 
 Return<void> DroidTvServer::dtvGetVideoFormatInfo(dtvGetVideoFormatInfo_cb _hidl_cb) {

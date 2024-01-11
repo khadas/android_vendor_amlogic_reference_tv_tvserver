@@ -1,0 +1,53 @@
+package tvserver
+
+import (
+    "fmt"
+    "android/soong/android"
+    "android/soong/cc"
+    "strconv"
+)
+
+func init() {
+    android.RegisterModuleType("tvserver_go_defaults", tvserver_DefaultsFactory)
+}
+
+func tvserver_DefaultsFactory() (android.Module) {
+    module := cc.DefaultsFactory()
+    android.AddLoadHook(module, func(ctx android.LoadHookContext) {
+        type props struct {
+            Srcs []string
+            Shared_libs []string
+            Vintf_fragments []string
+            Cflags []string
+        }
+        p := &props{}
+
+        PlatformVndkVersion := ctx.DeviceConfig().PlatformVndkVersion()
+        IntPlatformVndkVersion,err := strconv.Atoi(PlatformVndkVersion)
+        if err != nil {
+            fmt.Printf("%v fail to convert\n", err)
+        } else {
+            fmt.Printf("sdkVersion:%d\n", IntPlatformVndkVersion)
+        }
+
+        if IntPlatformVndkVersion > 33 {
+            fmt.Println("tvserver use aidl")
+            p.Srcs = append(p.Srcs, "aidl/AidlService.cpp")
+            p.Srcs = append(p.Srcs, "aidl/AidlTvser.cpp")
+            p.Shared_libs = append(p.Shared_libs, "vendor.amlogic.hardware.tvserver-V1-ndk")
+            p.Shared_libs = append(p.Shared_libs, "libbinder_ndk")
+            p.Vintf_fragments = append(p.Vintf_fragments, "manifest_tv_aidl.xml")
+        } else {
+            fmt.Println("tvserver use hidl")
+            p.Srcs = append(p.Srcs, "hidl/main_tvserver.cpp")
+            p.Srcs = append(p.Srcs, "hidl/DroidTvServer.cpp")
+            p.Shared_libs = append(p.Shared_libs, "vendor.amlogic.hardware.tvserver@1.0")
+            p.Shared_libs = append(p.Shared_libs, "libbinder")
+            p.Vintf_fragments = append(p.Vintf_fragments, "manifest_tv.xml")
+            p.Cflags = append(p.Cflags, "-DTVSERVER_HIDL")
+        }
+        ctx.AppendProperties(p)
+    })
+
+    return module
+}

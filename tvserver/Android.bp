@@ -71,9 +71,32 @@ package {
     default_applicable_licenses: ["vendor_amlogic_common_tv_tvserver_license"],
 }
 
+bootstrap_go_package {
+    name: "soong-tvserver",
+    pkgPath: "android/soong/tvserver",
+    deps: [
+    "blueprint",
+    "blueprint-pathtools",
+    "soong",
+    "soong-android",
+    "soong-cc",
+    "soong-genrule",
+    ],
+    srcs: [
+        "tvserver.go",
+    ],
+    pluginFor: ["soong_build"],
+}
+
+tvserver_go_defaults {
+    name: "tvserver_go_defaults",
+}
+
 cc_binary {
     name: "tvserver",
     proprietary: true,
+    defaults: ["tvserver_go_defaults"],
+
     arch: {
         x86: {
             enabled: false,
@@ -84,14 +107,11 @@ cc_binary {
     },
 
     srcs: [
-        "main_tvserver.cpp",
-        "DroidTvServer.cpp",
         "DroidTvServiceIntf.cpp",
         "MemoryLeakTrackUtil.cpp",
     ],
 
     shared_libs: [
-        "vendor.amlogic.hardware.tvserver@1.0",
         "vendor.amlogic.hardware.systemcontrol@1.0",
         "vendor.amlogic.hardware.systemcontrol@1.1",
         "libbase",
@@ -100,7 +120,6 @@ cc_binary {
         //"libhidltransport",
         "android.hidl.allocator@1.0",
         "libutils",
-        "libbinder",
         "libcutils",
         "liblog",
         "libtvbinder",
@@ -143,6 +162,4 @@ cc_binary {
     cflags: ["-DSUPPORT_ADTV"],
 
     init_rc: ["tvserver.rc"],
-    vintf_fragments: ["manifest_tv.xml"],
-
 }

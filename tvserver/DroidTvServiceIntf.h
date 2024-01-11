@@ -28,14 +28,22 @@
 #include <stdint.h>
 #include <tv/CTv.h>
 
+#ifdef TVSERVER_HIDL
 #include <vendor/amlogic/hardware/tvserver/1.0/ITvServer.h>
+#else
+#include "aidl/vendor/amlogic/hardware/tvserver/BnTvServer.h"
+#endif
 
-using namespace android;
-
+#ifdef TVSERVER_HIDL
 using ::vendor::amlogic::hardware::tvserver::V1_0::TvHidlParcel;
 using ::vendor::amlogic::hardware::tvserver::V1_0::FreqList;
 using ::vendor::amlogic::hardware::tvserver::V1_0::RRTSearchInfo;
 using ::vendor::amlogic::hardware::tvserver::V1_0::BasicVdecState;
+#else
+using namespace aidl::vendor::amlogic::hardware::tvserver;
+#endif
+
+using namespace android;
 
 class TvServiceNotify : virtual public RefBase {
 public:
@@ -48,7 +56,11 @@ class DroidTvServiceIntf: public CTv::TvIObserver {
 public:
     DroidTvServiceIntf();
     virtual ~DroidTvServiceIntf();
-        int processCmd(const Parcel &p);
+#ifdef TVSERVER_HIDL
+    int processCmd(const Parcel &p);
+#else
+    int processCmd(const AParcel &p);
+#endif
     void setListener(const sp<TvServiceNotify>& listener);
     virtual void onTvEvent(const CTvEv &ev);
 
@@ -104,7 +116,7 @@ public:
     int sendPlayCmd(int32_t cmd, const std::string& id, const std::string& param);
     int getCurrentSourceInput();
     int getCurrentVirtualSourceInput();
-    int dtvSetAudioChannleMod(int32_t audioChannelIdx);
+    int dtvSetAudioChannelMod(int32_t audioChannelIdx);
     int dtvGetVideoFormatInfo(int &srcWidth, int &srcHeight, int &srcFps, int &srcInterlace);
     void dtvGetScanFreqListMode(int mode, std::vector<FreqList> &freqlist);
     int atvdtvGetScanStatus();

@@ -117,7 +117,7 @@ public:
     Return<int32_t> sendPlayCmd(int32_t cmd, const hidl_string& id, const hidl_string& param) override;
     Return<int32_t> getCurrentSourceInput() override;
     Return<int32_t> getCurrentVirtualSourceInput() override;
-    Return<int32_t> dtvSetAudioChannleMod(int32_t audioChannelIdx) override;
+    Return<int32_t> dtvSetAudioChannelMod(int32_t audioChannelIdx) override;
     Return<void> dtvGetVideoFormatInfo(dtvGetVideoFormatInfo_cb _hidl_cb) override;
     Return<void> dtvGetScanFreqListMode(int32_t mode, dtvGetScanFreqListMode_cb _hidl_cb) override;
     Return<int32_t> atvdtvGetScanStatus() override;

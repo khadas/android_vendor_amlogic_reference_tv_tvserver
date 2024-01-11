@@ -804,7 +804,7 @@ int DroidTvServiceIntf::getCurrentVirtualSourceInput() {
     return (int)mpTv->GetCurrentSourceInputVirtualLock();
 }
 
-int DroidTvServiceIntf::dtvSetAudioChannleMod(int32_t audioChannelIdx) {
+int DroidTvServiceIntf::dtvSetAudioChannelMod(int32_t audioChannelIdx) {
     return mpTv->setAudioChannel(audioChannelIdx);
 }
 
@@ -1124,9 +1124,15 @@ int DroidTvServiceIntf::IsSupportPIP() {
     return mpTv->IsSupportPIP();
 }
 
+#ifdef TVSERVER_HIDL
 int DroidTvServiceIntf::processCmd(const Parcel &p) {
+    return -1;
+}
+#else
+int DroidTvServiceIntf::processCmd(const AParcel &p) {
     unsigned char dataBuf[512] = {0};
     int ret = -1;
+#if 0
     int cmd = p.readInt32();
 
     LOGD("processCmd cmd=%d", cmd);
@@ -2532,9 +2538,10 @@ int DroidTvServiceIntf::processCmd(const Parcel &p) {
         default:
             break;
     }
-
+#endif
     return ret;
 }
+#endif
 
 std::string DroidTvServiceIntf::request(const std::string& resource, const std::string& paras) {
     return mpTv->request(resource, paras);

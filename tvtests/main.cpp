@@ -8,8 +8,13 @@
  */
 #define LOG_TAG "TvTestInterface"
 #include <log/log.h>
+
+#ifdef TVSERVER_HIDL
 #include <binder/IPCThreadState.h>
 #include "TvServerHidlClient.h"
+#else
+#include "TvServerAidlClient.h"
+#endif
 
 using namespace android;
 
@@ -24,7 +29,12 @@ int main(int argc, char *argv[]) {
 
     ALOGI("param = %s", param);
     int cmd= atoi(argv[1]);
+#ifdef TVSERVER_HIDL
     sp<TvServerHidlClient> TvSession = TvServerHidlClient::connect(CONNECT_TYPE_EXTEND);
+#else
+    sp<TvServerAidlClient> TvSession = TvServerAidlClient::connect(CONNECT_TYPE_EXTEND);
+#endif
+
     if (TvSession != NULL) {
         TvSession->stopTv();
         TvSession->switchInputSrc(11); //dtv source

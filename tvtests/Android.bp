@@ -19,17 +19,37 @@ package {
     default_applicable_licenses: ["vendor_amlogic_common_tv_tvserver_license"],
 }
 
+bootstrap_go_package {
+    name: "soong-tvtest",
+    pkgPath: "android/soong/tvtest",
+    deps: [
+    "blueprint",
+    "blueprint-pathtools",
+    "soong",
+    "soong-android",
+    "soong-cc",
+    "soong-genrule",
+    ],
+    srcs: [
+        "tvtest.go",
+    ],
+    pluginFor: ["soong_build"],
+}
+
+tvtest_go_defaults {
+    name: "tvtest_go_defaults",
+}
+
 cc_binary {
     name: "tvtest",
     vendor: true,
+    defaults: ["tvtest_go_defaults"],
 
     srcs: ["main.cpp"],
 
     shared_libs: [
-        "vendor.amlogic.hardware.tvserver@1.0",
         "libcutils",
         "libutils",
-        "libbinder",
         "libtvbinder",
         "liblog",
     ],
