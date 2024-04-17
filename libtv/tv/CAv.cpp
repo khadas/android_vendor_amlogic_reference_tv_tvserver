@@ -413,8 +413,10 @@ am_tsplayer_video_codec CAv::toTsPlayerVideoFormat(int vfmt)
             fmt = AV_VIDEO_CODEC_VP9;
             break;
         case VFORMAT_AVS:
-        case VFORMAT_AVS2:
             fmt = AV_VIDEO_CODEC_AVS;
+            break;
+        case VFORMAT_AVS2:
+            fmt = AV_VIDEO_CODEC_AVS2;
             break;
         default:
             fmt = AV_VIDEO_CODEC_AUTO;
