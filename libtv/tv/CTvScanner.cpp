@@ -1806,7 +1806,7 @@ int CTvScanner::createDtvParas(AM_SCAN_DTVCreatePara_t &dtv_para, CFrontEnd::FEP
         }
     }
 
-    int air_on_cable = getParamOption("air_on_cable.enable");
+    int air_on_cable = config_get_int(CFG_SECTION_TV, "dtv.scan.air_on_cable.enable", 1);
     bool is_air_on_cable = (air_on_cable == -1)? false : (air_on_cable != 0);
     if (dtv_para.source == TV_FE_ATSC && is_air_on_cable && size) {
         int cnt = 0;
