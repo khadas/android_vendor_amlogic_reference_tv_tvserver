@@ -140,12 +140,17 @@ int CFrontEnd::Open(int mode)
             int retry_time = 20;
             for (int i = 0; i <= retry_time; i++) {
                 rc = AM_FEND_Open(mFrontDevID, &para);
-                if ((rc != AM_FEND_ERR_BUSY) && (rc != 0)) {
+                if ((rc != AM_FEND_ERR_CANNOT_OPEN) && (rc != 0)) {
                     LOGD("%s,frontend dev[%d] open failed! dvb error id is %d, retry %d times\n",
                         __FUNCTION__, mFrontDevID, rc, i);
+                } else if (rc == AM_FEND_ERR_CANNOT_OPEN) {
+                  LOGE("%s,frontend dev[%d] can't open, return -1!\n",
+                        __FUNCTION__, mFrontDevID);
+                    return -1;
                 } else {
                     break;
                 }
+
                 if (i == retry_time) {
                     LOGE("%s,frontend dev[%d] open failed! dvb error id is %d, return -1!\n",
                         __FUNCTION__, mFrontDevID, rc);
