@@ -3764,14 +3764,17 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
     int ret = -1;
     bool automonitor = false;
     mAllmInfo = false;
+
+    tvin_latency_t allmInfo;
+    memset(&allmInfo, 0x0, sizeof(tvin_latency_t));
+    mpTvin->VDIN_GetAllmInfo(&allmInfo);
+    LOGD("%s: allm_mode is %d, it_content is %d, cn_type is %d, fmm_flag is %d!\n", __FUNCTION__, allmInfo.allm_mode,
+                               allmInfo.it_content, allmInfo.cn_type, allmInfo.fmm_flag);
+
+    tvsetFilmMakerFlag((int)allmInfo.fmm_flag);
+
     if (!MnoNeedAutoSwitchToMonitorMode) {
         LOGD("%s, PQ mode set by signal!\n", __FUNCTION__);
-        tvin_latency_t allmInfo;
-        memset(&allmInfo, 0x0, sizeof(tvin_latency_t));
-        mpTvin->VDIN_GetAllmInfo(&allmInfo);
-        LOGD("%s: allm_mode is %d, it_content is %d, cn_type is %d!\n", __FUNCTION__, allmInfo.allm_mode,
-                                   allmInfo.it_content, allmInfo.cn_type);
-
         vpp_picture_mode_t NewPictureMode = VPP_PICTURE_MODE_MAX;
 
         if (mAllmModeCfg && allmInfo.allm_mode) {//allm mode

@@ -147,6 +147,7 @@ typedef struct tvin_latency_s {
     bool allm_mode;
     bool it_content;
     tvin_cn_type_e cn_type;
+    bool fmm_flag;
 } tvin_latency_t;
 
 typedef enum best_displaymode_condition_e {

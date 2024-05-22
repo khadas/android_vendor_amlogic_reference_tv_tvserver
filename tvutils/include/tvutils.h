@@ -124,6 +124,7 @@ int tvSetDisplaymode(int source_input, int mode, int isSave);
 int tvGetDisplaymode(int source_input);
 int tvSetDLGEnable(int enable);
 int tvGetDLGEnable();
+int tvsetFilmMakerFlag(int enable);
 
 //PQ end
 
