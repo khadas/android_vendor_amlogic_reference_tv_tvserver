@@ -3417,14 +3417,14 @@ int CTv::SetVRRStatusBySignal(void)
     }
 
     LOGD("%s:update VRR status:[%d] !\n", __FUNCTION__, mVrrStatus );
-    mVRRStatusChange = true;
+    /*mVRRStatusChange = true;
     if (mIsLoadEdidWithPort) {
         for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
             mHDMIRxManager.HdmiRxEdidUpdateWithPort(i);
         }
     } else {
         mHDMIRxManager.HdmiRxEdidUpdate();
-    }
+    }*/
     return ret;
 }
 
