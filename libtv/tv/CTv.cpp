@@ -4576,120 +4576,175 @@ int CTv::getVdecStatusInfo(int vdecId, int *decode_time_cost, int *frame_width, 
     return 1;
 }
 
+void CTv::InitRequestList()
+{
+    AutoMutex _l(mRequestListLock);
+    if (mRequestListInited) {
+        return;
+    }
+    LOGD("%s", __FUNCTION__);
+
+    mRequestList["ADTV.block"] = ADTV_BLOCK;
+    mRequestList["ADTV.unblockContent"] = ADTV_UNBLOCK_CONTENT;
+    mRequestList["ADTV.isCurrentChannelblocked"] = ADTV_IS_CURRENT_CHANNEL_BLOCKED;
+    mRequestList["ADTV.ADTV.setBlockEn"] = ADTV_SET_BLOCK_EN;
+    mRequestList["ADTV.getBlockEn"] = ADTV_GET_BLOCK_EN;
+    mRequestList["ADTV.setCurrentChannelBlockStatus"] = ADTV_SET_CURRENT_CHANNEL_BLOCK_STATUS;
+    mRequestList["ADTV.BlockCurrentChannel"] = ADTV_BLOCK_CURRENT_CHANNEL;
+    mRequestList["ADTV.UnblockCurrentChannel"] = ADTV_UNBLOCK_CURRENT_CHANNEL;
+    mRequestList["ADTV.GetAudioMute"] = ADTV_GET_AUDIO_MUTE;
+    mRequestList["ADTV.AudioSetMute"] = ADTV_AUDIO_SET_MUTE;
+    mRequestList["ADTV.setNoneStaticChangeToCurrentProgram"] = ADTV_SET_NONE_STATIC_CHANGE_TO_CURRENT_PRO;
+    mRequestList["setTestPattern"] = SET_TEST_PATTERN;
+    mRequestList["Set.TV_SetQMSEnable"] = SET_TV_QMSENABLE;
+    mRequestList["Get.TV_GetQMSEnable"] = GET_TV_QMSENABLE;
+    mRequestList["Get.SupportQms"] = GET_SUPPORT_QMS;
+
+    mRequestListInited = true;
+    LOGD("%s,end!", __FUNCTION__);
+}
+
 std::string CTv::request(const std::string& resource, const std::string& paras)
 {
+
     LOGD("request: %s - %s", resource.c_str(), paras.c_str());
-    if (std::string("ADTV.block") == resource) {
-        int lock = paramGetInt(paras.c_str(), NULL, "isblocked", 0);
-        int tunning = paramGetInt(paras.c_str(), NULL, "tunning", 0);
-        SetBlocked(lock, tunning);
-        return std::string("{\"ret\":0}");
-    } else if (std::string("ADTV.unblockContent") == resource) {
-        RequestUnblock();
-        return std::string("{\"ret\":0}");
-    } else if (std::string("ADTV.isCurrentChannelblocked") == resource) {
-        char ret[32];
-        snprintf(ret, sizeof(ret), "{\"ret\":0,\"blocked\":%s}",
-            isBlockedByChannelLock() ? "true" : "false");
-        ret[sizeof(ret) -1] = '\0';
-        return std::string(ret);
-    } else if (std::string("ADTV.setBlockEn") == resource) {
-        bool enable = (paramGetInt(paras.c_str(), NULL, "enable", 0) > 0);
-        if (mEnableLockModule != enable) {
-            mEnableLockModule = enable;
-            SSMSaveChannelLockEnValue(!enable);//0:default-enable, 1;disable
-            if (isBlockedByChannelLock()) {
-                onBlockStateChanged(mBlockState);
-            }
-            if (mBlockState == BLOCK_STATE_BLOCKED && !mEnableLockModule) {
-                SendBlockEvt(false);
-                CVpp::getInstance()->VPP_setVideoColor(false);
-            }
-        }
-        return std::string("{\"ret\":0}");
-    } else if (std::string("ADTV.getBlockEn") == resource) {
-        char ret[32];
-        snprintf(ret, sizeof(ret), "{\"ret\":0,\"enable\":%s}",
-            mEnableLockModule ? "true" : "false");
-        ret[sizeof(ret) -1] = '\0';
-        return std::string(ret);
-    } else if (std::string("ADTV.setCurrentChannelBlockStatus") == resource) {
-        std::string blocked = paramGetString(paras.c_str(), NULL, "Blocked", "false");
-        if (blocked.compare("true") == 0) {
-            mChannelBlockState = BLOCK_STATE_BLOCKED;
-        } else {
-            mChannelBlockState = BLOCK_STATE_UNBLOCKED;
-        }
 
-        if (mChannelBlockState == mChannelLastBlockState) {
-            mBlockStatusChanged = false;
-        } else {
-            mBlockStatusChanged = true;
-        }
-        LOGD("%s: ChannelBlockState:%d - BlockStatusChanged:%d",__FUNCTION__, mChannelBlockState, mBlockStatusChanged);
-        return std::string("{\"ret\":0}");
-    } else if (std::string("ADTV.BlockCurrentChannel") == resource) {
-        mChannelBlockState = BLOCK_STATE_BLOCKED;
-        mChannelLastBlockState = BLOCK_STATE_BLOCKED;
-        mBlockStatusChanged = false;
-        ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
-        return std::string("{\"ret\":0}");
-    } else if (std::string("ADTV.UnblockCurrentChannel") == resource) {
-         mChannelBlockState = BLOCK_STATE_UNBLOCKED;
-         mChannelLastBlockState = BLOCK_STATE_UNBLOCKED;
-         mBlockStatusChanged = false;
-         ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_DISABLE);
-         return std::string("{\"ret\":0}");
-    } else if (std::string("ADTV.GetAudioMute") == resource) {
-         unsigned int ATV_mute = 0;
-         unsigned int DTV_mute = 0;
-         mAv.AudioGetMute(&ATV_mute, &DTV_mute);
-         char ret[64];
-         snprintf(ret, sizeof(ret), "{\"ret\":0,\"ATV_mute\":%d,DTV_mute\":%d}", ATV_mute, DTV_mute);
-         ret[sizeof(ret) -1] = '\0';
-         return std::string(ret);
-    } else if (std::string("ADTV.AudioSetMute") == resource) {
-         unsigned int atv_mute = paramGetInt(paras.c_str(), NULL, "ATV_mute", 0);
-         unsigned int dtv_mute = paramGetInt(paras.c_str(), NULL, "DTV_mute", 0);
-         mAv.AudioSetMute(atv_mute, dtv_mute);
-         return std::string("{\"ret\":0}");
-    } else if (std::string("setTestPattern") == resource) {
-        int blue = paramGetInt(paras.c_str(), NULL, "blue", 0);
-        if (blue) {
-            mAv.SetVideoScreenColor(VIDEO_LAYER_BLUE);
-        } else {
-            mAv.SetVideoScreenColor(VIDEO_LAYER_BLACK);
-        }
-        return std::string("{\"ret\":0}");
-    } else if (std::string("ADTV.setNoneStaticChangeToCurrentProgram") == resource) {
-        int Scrambled = paramGetInt(paras.c_str(), NULL, "Scrambled", 0);
-        int RadioChannel = paramGetInt(paras.c_str(), NULL, "RadioChannel", 0);
-        int invalidService = paramGetInt(paras.c_str(), NULL, "invalidService", 0);
-
-        mCurrentProgramIsScambled = (Scrambled?true:false);
-        if (Scrambled || RadioChannel || invalidService) {
-            mNoneStaticChange = true;
-        } else {
-            mNoneStaticChange = false;
-        }
-        return std::string("{\"ret\":0}");
-    } else if (std::string("Set.TV_SetQMSEnable") == resource) {
-        int enable = paramGetInt(paras.c_str(), NULL, "enable", 0);
-        TV_SetQMSEnable(enable);
-        return std::string("{\"ret\":0}");
-    } else if (std::string("Get.TV_GetQMSEnable") == resource) {
-        char ret[32];
-        snprintf(ret, sizeof(ret), "{\"ret\":0,\"enabled\":%s}",
-            TV_GetQMSEnable() ? "true" : "false");
-        ret[sizeof(ret) -1] = '\0';
-        return std::string(ret);
-    } else if (std::string("Get.SupportQms") == resource) {
-        char ret[32];
-        snprintf(ret, sizeof(ret), "{\"ret\":0,\"support\":%s}",
-            SupportQms() ? "true" : "false");
-        ret[sizeof(ret) -1] = '\0';
-        return std::string(ret);
+    if (!mRequestListInited) {
+        InitRequestList();
     }
+
+    auto it = mRequestList.find(resource);
+    if (it != mRequestList.end()) {
+        switch (it -> second) {
+            case ADTV_BLOCK: {
+                int lock = paramGetInt(paras.c_str(), NULL, "isblocked", 0);
+                int tuning = paramGetInt(paras.c_str(), NULL, "tuning", 0);
+                SetBlocked(lock, tuning);
+                return std::string("{\"ret\":0}");
+                }
+            case ADTV_UNBLOCK_CONTENT: {
+                RequestUnblock();
+                return std::string("{\"ret\":0}");
+                }
+            case ADTV_IS_CURRENT_CHANNEL_BLOCKED: {
+                char ret[32];
+                snprintf(ret, sizeof(ret), "{\"ret\":0,\"blocked\":%s}",
+                    isBlockedByChannelLock() ? "true" : "false");
+                ret[sizeof(ret) -1] = '\0';
+                return std::string(ret);
+                }
+            case ADTV_SET_BLOCK_EN: {
+                bool enable = (paramGetInt(paras.c_str(), NULL, "enable", 0) > 0);
+                if (mEnableLockModule != enable) {
+                    mEnableLockModule = enable;
+                    SSMSaveChannelLockEnValue(!enable);//0:default-enable, 1;disable
+                    if (isBlockedByChannelLock()) {
+                        onBlockStateChanged(mBlockState);
+                    }
+                    if (mBlockState == BLOCK_STATE_BLOCKED && !mEnableLockModule) {
+                        SendBlockEvt(false);
+                        CVpp::getInstance()->VPP_setVideoColor(false);
+                    }
+                }
+                return std::string("{\"ret\":0}");
+                }
+            case ADTV_GET_BLOCK_EN: {
+                char ret[32];
+                snprintf(ret, sizeof(ret), "{\"ret\":0,\"enable\":%s}",
+                    mEnableLockModule ? "true" : "false");
+                ret[sizeof(ret) -1] = '\0';
+                return std::string(ret);
+                }
+            case ADTV_SET_CURRENT_CHANNEL_BLOCK_STATUS: {
+                std::string blocked = paramGetString(paras.c_str(), NULL, "Blocked", "false");
+                if (blocked.compare("true") == 0) {
+                    mChannelBlockState = BLOCK_STATE_BLOCKED;
+                } else {
+                    mChannelBlockState = BLOCK_STATE_UNBLOCKED;
+                }
+                if (mChannelBlockState == mChannelLastBlockState) {
+                    mBlockStatusChanged = false;
+                } else {
+                    mBlockStatusChanged = true;
+                }
+                LOGD("%s: ChannelBlockState:%d - BlockStatusChanged:%d",__FUNCTION__, mChannelBlockState, mBlockStatusChanged);
+                return std::string("{\"ret\":0}");
+                }
+            case ADTV_BLOCK_CURRENT_CHANNEL: {
+                mChannelBlockState = BLOCK_STATE_BLOCKED;
+                mChannelLastBlockState = BLOCK_STATE_BLOCKED;
+                mBlockStatusChanged = false;
+                ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+                return std::string("{\"ret\":0}");
+                }
+            case ADTV_UNBLOCK_CURRENT_CHANNEL: {
+                mChannelBlockState = BLOCK_STATE_UNBLOCKED;
+                mChannelLastBlockState = BLOCK_STATE_UNBLOCKED;
+                mBlockStatusChanged = false;
+                ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_DISABLE);
+                return std::string("{\"ret\":0}");
+                }
+            case ADTV_GET_AUDIO_MUTE: {
+                unsigned int ATV_mute = 0;
+                unsigned int DTV_mute = 0;
+                mAv.AudioGetMute(&ATV_mute, &DTV_mute);
+                char ret[64];
+                snprintf(ret, sizeof(ret), "{\"ret\":0,\"ATV_mute\":%d,DTV_mute\":%d}", ATV_mute, DTV_mute);
+                ret[sizeof(ret) -1] = '\0';
+                return std::string(ret);
+                }
+            case ADTV_AUDIO_SET_MUTE: {
+                unsigned int atv_mute = paramGetInt(paras.c_str(), NULL, "ATV_mute", 0);
+                unsigned int dtv_mute = paramGetInt(paras.c_str(), NULL, "DTV_mute", 0);
+                mAv.AudioSetMute(atv_mute, dtv_mute);
+                return std::string("{\"ret\":0}");
+                }
+            case ADTV_SET_NONE_STATIC_CHANGE_TO_CURRENT_PRO: {
+                int Scrambled = paramGetInt(paras.c_str(), NULL, "Scrambled", 0);
+                int RadioChannel = paramGetInt(paras.c_str(), NULL, "RadioChannel", 0);
+                int invalidService = paramGetInt(paras.c_str(), NULL, "invalidService", 0);
+
+                mCurrentProgramIsScambled = (Scrambled?true:false);
+                if (Scrambled || RadioChannel || invalidService) {
+                    mNoneStaticChange = true;
+                } else {
+                    mNoneStaticChange = false;
+                }
+                return std::string("{\"ret\":0}");
+                }
+            case SET_TEST_PATTERN: {
+                int blue = paramGetInt(paras.c_str(), NULL, "blue", 0);
+                if (blue) {
+                    mAv.SetVideoScreenColor(VIDEO_LAYER_BLUE);
+                } else {
+                    mAv.SetVideoScreenColor(VIDEO_LAYER_BLACK);
+                }
+                return std::string("{\"ret\":0}");
+                }
+            case SET_TV_QMSENABLE: {
+                int enable = paramGetInt(paras.c_str(), NULL, "enable", 0);
+                TV_SetQMSEnable(enable);
+                return std::string("{\"ret\":0}");
+                }
+            case GET_TV_QMSENABLE: {
+                char ret[32];
+                snprintf(ret, sizeof(ret), "{\"ret\":0,\"enabled\":%s}",
+                    TV_GetQMSEnable() ? "true" : "false");
+                ret[sizeof(ret) -1] = '\0';
+                return std::string(ret);
+                }
+            case GET_SUPPORT_QMS: {
+                char ret[32];
+                snprintf(ret, sizeof(ret), "{\"ret\":0,\"support\":%s}",
+                    SupportQms() ? "true" : "false");
+                ret[sizeof(ret) -1] = '\0';
+                return std::string(ret);
+                }
+             default:
+                break;
+        }
+    }
+
     return std::string("{\"ret\":1}");
 }
 

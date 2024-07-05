@@ -36,6 +36,7 @@
 #include "CTvGpio.h"
 #include "CTvPanel.h"
 #include "CVideotunnel.h"
+#include <unordered_map>
 #ifdef SUPPORT_ADTV
 #include <am_epg.h>
 #include <am_mem.h>
@@ -218,6 +219,24 @@ typedef enum {
     TV_SOURCE_MAIN,
     TV_SOURCE_PIP,
 } tv_source_e;
+
+enum {
+    ADTV_BLOCK,
+    ADTV_UNBLOCK_CONTENT,
+    ADTV_IS_CURRENT_CHANNEL_BLOCKED,
+    ADTV_SET_BLOCK_EN,
+    ADTV_GET_BLOCK_EN,
+    ADTV_SET_CURRENT_CHANNEL_BLOCK_STATUS,
+    ADTV_BLOCK_CURRENT_CHANNEL,
+    ADTV_UNBLOCK_CURRENT_CHANNEL,
+    ADTV_GET_AUDIO_MUTE,
+    ADTV_AUDIO_SET_MUTE,
+    ADTV_SET_NONE_STATIC_CHANGE_TO_CURRENT_PRO,
+    SET_TEST_PATTERN,
+    SET_TV_QMSENABLE,
+    GET_TV_QMSENABLE,
+    GET_SUPPORT_QMS,
+};
 
 class CTvPlayer;
 class CDTVTvPlayer;
@@ -488,6 +507,7 @@ private:
     void setDvbLogLevel();
     bool needSnowEffect();
     bool isChannelBlockStatusChanged();
+    void InitRequestList();
 
     //end audio
     bool mATVDisplaySnow;
@@ -508,6 +528,8 @@ private:
     bool mNoneStaticChange;
     bool mCurrentProgramIsScambled;
     bool mIsMultiDemux; //Indicates whether the new path is supported
+    std::unordered_map<std::string, int> mRequestList;
+    bool mRequestListInited = false;
 protected:
     class CTvMsgQueue: public CMsgQueueThread, public CAv::IObserver, public CTvin::IObserver
         , public CTvScanner::IObserver , public CTvEpg::IObserver, public CFrontEnd::IObserver
@@ -618,6 +640,7 @@ protected:
     CTvEas *mTvEas;
 
     mutable Mutex mLock;
+    mutable Mutex mRequestListLock;
     CTvTime mTvTime;
 
     CTvDimension mTvVchip;
