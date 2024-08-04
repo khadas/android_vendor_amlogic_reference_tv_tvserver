@@ -769,6 +769,9 @@ int CFrontEnd::StrengthToSSI(int strength)
     else
         ssi = strength + 100;
 
+    if (ssi > 100)
+        ssi = 100;
+
     LOGD("%s, strength %d, ssi %d\n", __FUNCTION__, strength, ssi);
 
     return ssi;
