@@ -2456,8 +2456,8 @@ void CTv::onSigToStable()
     if (source_type == SOURCE_TYPE_HDMI) {//set pq mode according to singal for hdmi source
         setPictureModeBySignal(PQ_MODE_SWITCH_TYPE_INIT);
 
-        SetVRRStatusBySignal();
-        if (mVRRStatusChange) return;
+        //SetVRRStatusBySignal();
+        //if (mVRRStatusChange) return;
     }
 
     if (source_type == SOURCE_TYPE_TV) {
@@ -3595,9 +3595,13 @@ int CTv::LoadEdidData(int isNeedBlackScreen, int isDolbyVisionEnable, int isDlgV
             sprintf(tmp, "%x", EdidVersion);
             SSMSetHDMIEdidVersion(tmp);
             mInitEdidVersion = false;
-            //init vrr false;
-            tvWriteSysfs(VRR_FUNC_CTRL_PATH, 0 );
-            mVrrStatus = false;
+            if (TV_GetVRREnable()) {
+                tvWriteSysfs(VRR_FUNC_CTRL_PATH, 1 );
+                mVrrStatus = true;
+            } else {
+                tvWriteSysfs(VRR_FUNC_CTRL_PATH, 0 );
+                mVrrStatus = false;
+            }
         }
         if (mIsLoadEdidWithPort) {
             for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
@@ -3654,7 +3658,7 @@ int CTv::SetHdmiEdidVersion(tv_hdmi_port_id_t port, tv_hdmi_edid_version_t versi
             SSMSetHDMIEdidVersion(tmp);
 
             //when change HDMI2.0 ,also change VRR status
-            if (TV_GetVRREnable()) {
+            /*if (TV_GetVRREnable()) {
                 vpp_picture_mode_t CurrentPQmode = tvGetPQMode();
                 if ( VPP_PICTURE_MODE_GAME ==CurrentPQmode) {
                     if ((0 == version) && mVrrStatus) {
@@ -3669,7 +3673,7 @@ int CTv::SetHdmiEdidVersion(tv_hdmi_port_id_t port, tv_hdmi_edid_version_t versi
                         LOGD("%s: needn't update VRR", __FUNCTION__);
                     }
                 }
-            }
+            }*/
 
             if (mIsLoadEdidWithPort) {
                 mHDMIRxManager.HdmiRxEdidUpdateWithPort(port);
