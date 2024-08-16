@@ -338,24 +338,30 @@ int CTvin::VDIN_OpenPort ( tvin_port_t port )
 
     struct tvin_parm_s vdinParam;
 
-    vdinParam.port = port;
-    vdinParam.index = 0;
-    int rt = VDIN_DeviceIOCtl ( TVIN_IOC_OPEN, &vdinParam );
-    if ( rt < 0 ) {
-        LOGW ( "Vdin open port, error(%s)!", strerror ( errno ) );
-    }
-
-    m_tvin_param.port = port;
-
-    if (!rt && mSupportResman && TVIN_PORT_CVBS0 <= port && port <= TVIN_PORT_CVBS7) {
+    if (mSupportResman && TVIN_PORT_CVBS0 <= port && port <= TVIN_PORT_CVBS7) {
         if (!Resman_Request(RESMAN_APP_XDVB, RESMAN_ID_ADC_PLL, 2000, NULL)) {
             LOGD ( "%s, Resman_Request RESMAN_ID_ADC_PLL failed, source_port = %x",
-                __FUNCTION__,  port);
+                __FUNCTION__, port);
             return -1;
         }
         LOGD ( "%s, Resman_Request RESMAN_ID_ADC_PLL OK, source_port = %x",
                 __FUNCTION__,  port);
     }
+
+    vdinParam.port = port;
+    vdinParam.index = 0;
+    int rt = VDIN_DeviceIOCtl ( TVIN_IOC_OPEN, &vdinParam );
+    if ( rt < 0 ) {
+        LOGW ( "Vdin open port, error(%s)!", strerror ( errno ) );
+
+        if (mSupportResman && TVIN_PORT_CVBS0 <= port && port <= TVIN_PORT_CVBS7) {
+            Resman_FreeRes(RESMAN_ID_ADC_PLL);
+            LOGD ( "%s, Resman_Free RESMAN_ID_ADC_PLL OK, source_port = %x",
+                __FUNCTION__, port);
+        }
+    }
+
+    m_tvin_param.port = port;
 
     if (property_set("vendor.tv.vdin.opened", "1") != 0) {
         LOGD ( "%s, set vendor.tv.vdin.opened [1], error", __FUNCTION__);
@@ -377,16 +383,17 @@ int CTvin::VDIN_ClosePort()
         return 1;
     }
 
+    int rt = VDIN_DeviceIOCtl ( TVIN_IOC_CLOSE );
+    if ( rt < 0 ) {
+        LOGW ( "Vdin close port, error(%s)!", strerror ( errno ) );
+    }
+
     if (mSupportResman && TVIN_PORT_CVBS0 <= m_tvin_param.port && m_tvin_param.port <= TVIN_PORT_CVBS7) {
         Resman_FreeRes(RESMAN_ID_ADC_PLL);
         LOGD ( "%s, Resman_Free RESMAN_ID_ADC_PLL OK, source_port = %x",
                 __FUNCTION__,  m_tvin_param.port);
     }
 
-    int rt = VDIN_DeviceIOCtl ( TVIN_IOC_CLOSE );
-    if ( rt < 0 ) {
-        LOGW ( "Vdin close port, error(%s)!", strerror ( errno ) );
-    }
     m_tvin_param.port = TVIN_PORT_NULL;
 
     if (property_set("vendor.tv.vdin.opened", "0") != 0) {
