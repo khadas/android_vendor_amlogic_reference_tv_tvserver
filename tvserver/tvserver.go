@@ -22,12 +22,12 @@ func tvserver_DefaultsFactory() (android.Module) {
         }
         p := &props{}
 
-        PlatformVndkVersion := ctx.DeviceConfig().PlatformVndkVersion()
-        IntPlatformVndkVersion,err := strconv.Atoi(PlatformVndkVersion)
+        PlatformSdkVersion := ctx.Config().PlatformSdkVersion().String()
+        IntPlatformVndkVersion,err := strconv.Atoi(PlatformSdkVersion)
         if err != nil {
             fmt.Printf("%v fail to convert\n", err)
         } else {
-            fmt.Printf("sdkVersion:%d\n", IntPlatformVndkVersion)
+            fmt.Printf("tvserver sdkVersion:%d\n", IntPlatformVndkVersion)
         }
 
         if IntPlatformVndkVersion > 33 {
