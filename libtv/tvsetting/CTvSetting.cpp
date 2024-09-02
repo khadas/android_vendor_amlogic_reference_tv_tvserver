@@ -1592,6 +1592,52 @@ int SSMReadHDMIColorRangeMode(int *rw_val)
     return ret;
 }
 
+int SSMSaveSpecialHDMIColorRangeMode(tv_source_input_t source_input, tvin_color_range_t rw_val)
+{
+    int ret = -1;
+    switch (source_input) {
+        case SOURCE_HDMI1:
+            ret = TVSSMWriteNTypes(CUSTOMER_DATA_POS_HDMI1_COLOR_RANGE_START, 1, rw_val);
+            break;
+        case SOURCE_HDMI2:
+            ret = TVSSMWriteNTypes(CUSTOMER_DATA_POS_HDMI2_COLOR_RANGE_START, 1, rw_val);
+            break;
+        case SOURCE_HDMI3:
+            ret = TVSSMWriteNTypes(CUSTOMER_DATA_POS_HDMI3_COLOR_RANGE_START, 1, rw_val);
+            break;
+        case SOURCE_HDMI4:
+            ret = TVSSMWriteNTypes(CUSTOMER_DATA_POS_HDMI4_COLOR_RANGE_START, 1, rw_val);
+            break;
+        default:
+            break;
+    }
+    return ret;
+}
+
+int SSMReadSpecialHDMIColorRangeMode(tv_source_input_t source_input, int *rw_val)
+{
+    int tmp_val = 0;
+    int ret = 0;
+    switch (source_input) {
+    case SOURCE_HDMI1:
+        ret = TVSSMReadNTypes(CUSTOMER_DATA_POS_HDMI1_COLOR_RANGE_START, 1, &tmp_val);
+        break;
+    case SOURCE_HDMI2:
+        ret = TVSSMReadNTypes(CUSTOMER_DATA_POS_HDMI2_COLOR_RANGE_START, 1, &tmp_val);
+        break;
+    case SOURCE_HDMI3:
+        ret = TVSSMReadNTypes(CUSTOMER_DATA_POS_HDMI3_COLOR_RANGE_START, 1, &tmp_val);
+        break;
+    case SOURCE_HDMI4:
+        ret = TVSSMReadNTypes(CUSTOMER_DATA_POS_HDMI4_COLOR_RANGE_START, 1, &tmp_val);
+        break;
+    default:
+        break;
+    }
+    *rw_val = tmp_val;
+    return ret;
+}
+
 int SSMSaveHDMIHdcpSwitcher(int rw_val)
 {
     return TVSSMWriteNTypes(CUSTOMER_DATA_POS_HDMI_HDCP_SWITCHER_START, 1, rw_val);

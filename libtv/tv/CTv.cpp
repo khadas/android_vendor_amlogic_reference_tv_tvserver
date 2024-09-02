@@ -3736,16 +3736,14 @@ int CTv::SetHdmiHDCPSwitcher(tv_hdmi_hdcpkey_enable_t enable)
 
 int CTv::SetHdmiColorRangeMode(tvin_color_range_t range_mode)
 {
-    LOGD("%s, mode: %d!\n", __FUNCTION__, range_mode);
+    LOGD("%s, m_source_input:%d, mode: %d!\n", __FUNCTION__, m_source_input, range_mode);
     tv_source_input_type_t sourceType = mpTvin->Tvin_SourceInputToSourceInputType(m_source_input);
     int ret = -1;
     if (sourceType == SOURCE_TYPE_HDMI) {//HDMI source
         ret = mpTvin->VDIN_SetColorRangeMode(range_mode);
+        SSMSaveSpecialHDMIColorRangeMode(m_source_input, range_mode);
     } else {//AV or ATV source
         ret = mpTvin->VDIN_SetColorRangeMode(TVIN_COLOR_RANGE_LIMIT);
-    }
-    if (ret >= 0) {
-        SSMSaveHDMIColorRangeMode(range_mode);
     }
 
     return ret;
@@ -3754,12 +3752,38 @@ int CTv::SetHdmiColorRangeMode(tvin_color_range_t range_mode)
 int CTv::GetHdmiColorRangeMode()
 {
     int mode = 0;
-    SSMReadHDMIColorRangeMode(&mode);
+    SSMReadSpecialHDMIColorRangeMode(m_source_input, &mode);
     if ((mode > TVIN_COLOR_RANGE_LIMIT) || (mode < TVIN_COLOR_RANGE_AUTO)) {
         LOGE("%s error!\n", __FUNCTION__);
         mode = TVIN_COLOR_RANGE_AUTO;
     }
-    LOGD("%s: mode = %d!\n", __FUNCTION__, mode);
+    LOGD("%s, m_source_input:%d, mode: %d!\n", __FUNCTION__, m_source_input, mode);
+    return mode;
+}
+
+int CTv::SetSpecialHdmiColorRangeMode(tv_source_input_t source_input, tvin_color_range_t range_mode)
+{
+    LOGD("%s, m_source_input:%d, source_input:%d, mode: %d!\n", __FUNCTION__, m_source_input, source_input, range_mode);
+    int ret = -1;
+    if (m_source_input == source_input) {
+        tv_source_input_type_t sourceType = mpTvin->Tvin_SourceInputToSourceInputType(m_source_input);
+        if (sourceType == SOURCE_TYPE_HDMI) {//HDMI source
+            ret = mpTvin->VDIN_SetColorRangeMode(range_mode);
+        }
+    }
+    ret = SSMSaveSpecialHDMIColorRangeMode(source_input, range_mode);
+    return ret;
+}
+
+int CTv::GetSpecialHdmiColorRangeMode(tv_source_input_t source_input)
+{
+    int mode = 0;
+    SSMReadSpecialHDMIColorRangeMode(source_input, &mode);
+    if ((mode > TVIN_COLOR_RANGE_LIMIT) || (mode < TVIN_COLOR_RANGE_AUTO)) {
+        LOGE("%s error!\n", __FUNCTION__);
+        mode = TVIN_COLOR_RANGE_AUTO;
+    }
+    LOGD("%s: source:%d, mode = %d!\n", __FUNCTION__, source_input, mode);
     return mode;
 }
 
@@ -4609,6 +4633,8 @@ void CTv::InitRequestList()
     mRequestList["Set.TV_SetQMSEnable"] = SET_TV_QMSENABLE;
     mRequestList["Get.TV_GetQMSEnable"] = GET_TV_QMSENABLE;
     mRequestList["Get.SupportQms"] = GET_SUPPORT_QMS;
+    mRequestList["HDMI.SetSpecialHdmiColorRangeMode"] = SET_SPECIAL_HDMI_COLOR_RANGE_MODE;
+    mRequestList["HDMI.GetSpecialHdmiColorRangeMode"] = GET_SPECIAL_HDMI_COLOR_RANGE_MODE;
 
     mRequestListInited = true;
     LOGD("%s,end!", __FUNCTION__);
@@ -4747,6 +4773,20 @@ std::string CTv::request(const std::string& resource, const std::string& paras)
                 char ret[32];
                 snprintf(ret, sizeof(ret), "{\"ret\":0,\"support\":%s}",
                     SupportQms() ? "true" : "false");
+                ret[sizeof(ret) -1] = '\0';
+                return std::string(ret);
+                }
+            case SET_SPECIAL_HDMI_COLOR_RANGE_MODE: {
+                int source = paramGetInt(paras.c_str(), NULL, "source", 0);
+                int mode = paramGetInt(paras.c_str(), NULL, "mode", 0);
+                SetSpecialHdmiColorRangeMode((tv_source_input_t)source, (tvin_color_range_t)mode);
+                return std::string("{\"ret\":0}");
+                }
+            case GET_SPECIAL_HDMI_COLOR_RANGE_MODE: {
+                int source = paramGetInt(paras.c_str(), NULL, "source", 0);
+                int mode = GetSpecialHdmiColorRangeMode((tv_source_input_t)source);
+                char ret[32];
+                snprintf(ret, sizeof(ret), "{\"ret\":0,\"mode\":%d}",mode);
                 ret[sizeof(ret) -1] = '\0';
                 return std::string(ret);
                 }

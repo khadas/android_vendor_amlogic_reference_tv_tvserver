@@ -236,6 +236,8 @@ enum {
     SET_TV_QMSENABLE,
     GET_TV_QMSENABLE,
     GET_SUPPORT_QMS,
+    SET_SPECIAL_HDMI_COLOR_RANGE_MODE,
+    GET_SPECIAL_HDMI_COLOR_RANGE_MODE,
 };
 
 class CTvPlayer;
@@ -441,6 +443,8 @@ public:
     int TV_GetQMSEnable(void);
     int SetVRRStatusBySignal(void);
     int SetHdmiColorRangeMode(tvin_color_range_t range_mode);
+    int SetSpecialHdmiColorRangeMode(tv_source_input_t source_input, tvin_color_range_t range_mode);
+    int GetSpecialHdmiColorRangeMode(tv_source_input_t source_input);
     int GetHdmiColorRangeMode();
     virtual void updateSubtitle(int, int);
     int GetHdmiAvHotplugDetectOnoff();
