@@ -1560,6 +1560,12 @@ int CTv::startPlayTv ( int source, int vid, int aid, int pcrid, int vfat, int af
     if ( source == SOURCE_DTV ) {
         tvWriteSysfs ( DEVICE_CLASS_TSYNC_AV_THRESHOLD_MIN, AV_THRESHOLD_MIN_MS );
         setDvbLogLevel();
+
+        if (mChannelBlockState == BLOCK_STATE_BLOCKED) {
+            LOGD ("%s, block program, need display color\n", __FUNCTION__);
+            ScreenColorControl(true, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+        }
+
         LOGD ( "%s, start Play DTV SwitchSourceTime Time = %fs!\n", __FUNCTION__,getUptimeSeconds());
         return mAv.StartTS (vid, aid, pcrid, vfat, afat );
     }
@@ -2597,7 +2603,7 @@ void CTv::isVideoFrameAvailable(unsigned int u32NewFrameCount)
     if (!(mTvAction & TV_ACTION_SCANNING)) {
         if (isBlockedByChannelLock() || (mChannelBlockState == BLOCK_STATE_BLOCKED && mEnableLockModule)) {
             //blocked, still show with black or blue screen
-            ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+            ScreenColorControl(true, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
         } else {
             //normal, clear with black/blue and then will be flush by video data
             ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_DISABLE);
@@ -4674,7 +4680,7 @@ std::string CTv::request(const std::string& resource, const std::string& paras)
                 mChannelBlockState = BLOCK_STATE_BLOCKED;
                 mChannelLastBlockState = BLOCK_STATE_BLOCKED;
                 mBlockStatusChanged = false;
-                ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+                ScreenColorControl(true, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
                 return std::string("{\"ret\":0}");
                 }
             case ADTV_UNBLOCK_CURRENT_CHANNEL: {
@@ -4809,6 +4815,12 @@ void CTv::ScreenColorChange(int color) {
             if  (m_cur_sig_info.status == TVIN_SIG_STATUS_NOSIG) {
                 ScreenColorControl(true,VIDEO_LAYER_COLOR_SHOW_ONCE);
             }
+        } else if (SOURCE_TYPE_DTV == input) {
+            if (mBlockState == BLOCK_STATE_BLOCKED) {
+                ScreenColorControl(true,VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+            } else if  (m_cur_sig_info.status != TVIN_SIG_STATUS_STABLE) {
+                ScreenColorControl(true,VIDEO_LAYER_COLOR_SHOW_ONCE);
+            }
         }
     } else {
     //for none tune source,only set test pattern , do not control video layer status
@@ -4819,12 +4831,12 @@ void CTv::ScreenColorChange(int color) {
             LOGD("%s: read /sys/class/video/disable_video error, return!\n",__FUNCTION__);
         }
         ret = atoi(buf);
-        if (ret != 1) {
+        if (ret == 0) {
             LOGD("%s: video has enable!,only set black\n",__FUNCTION__);
             mAv.SetVideoScreenColor(VIDEO_LAYER_BLACK);
         } else {
             LOGD("%s: video is disabled!\n",__FUNCTION__);
-            if (getScreenColorSetting()) {
+            if (color) {
                 mAv.SetVideoScreenColor(VIDEO_LAYER_BLUE);
             } else {
                 mAv.SetVideoScreenColor(VIDEO_LAYER_BLACK);
