@@ -484,7 +484,7 @@ CTvProgram::CTvProgram(int channelID, int type, int num, int skipFlag)
             cmd += String8("-1,'") + spids + String8("','") + stypes + String8("','") + scpgids + String8("','") + sapgids + String8("','") + slangs + String8("',");
             cmd += String8("-1,'") + tpids + String8("','") + ttypes + String8("','") + tmagnums + String8("','") + tpgnums + String8("','") + tlangs + String8("',");
             cmd += String8("-1,0,-1,-1,-1,-1,0)");
-            CTvDatabase::GetTvDb()->exeSql(cmd.string());
+            CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 
             CTvDatabase::Cursor cr;
             selectProgramInChannelByNumber(channelID, num, cr);
@@ -560,7 +560,7 @@ CTvProgram::CTvProgram(int channelID, int type, int major, int minor, int skipFl
             cmd += String8("-1,'") + spids + String8("','") + stypes + String8("','") + scpgids + String8("','") + sapgids + String8("','") + slangs + String8("',");
             cmd += String8("-1,'") + tpids + String8("','") + ttypes + String8("','") + tmagnums + String8("','") + tpgnums + String8("','") + tlangs + String8("',");
             cmd += String8("-1,0,-1,-1,-1,-1,0)");
-            CTvDatabase::GetTvDb()->exeSql(cmd.string());
+            CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 
             CTvDatabase::Cursor cr;
             selectProgramInChannelByNumber(channelID, major, minor, cr);
@@ -584,7 +584,7 @@ int CTvProgram::selectByID(int id, CTvProgram &prog)
     CTvDatabase::Cursor c;
     String8 sql;
     sql = String8("select * from srv_table where srv_table.db_id = ") + String8::format("%d", id);
-    CTvDatabase::GetTvDb()->select(sql.string(), c) ;
+    CTvDatabase::GetTvDb()->select(sql.c_str(), c) ;
     if (c.moveToFirst()) {
         prog.CreateFromCursor(c);
     } else {
@@ -599,8 +599,8 @@ int CTvProgram::updateVolComp(int progID, int volValue)
 {
     String8 cmd = String8("update srv_table set volume = ") + String8::format("%d", volValue) +
                   String8(" where srv_table.db_id = ") + String8::format("%d", progID);
-    LOGD("%s, cmd = %s\n", "TV", cmd.string());
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    LOGD("%s, cmd = %s\n", "TV", cmd.c_str());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 
     return 0;
 }
@@ -619,7 +619,7 @@ int CTvProgram::deleteChannelsProgram(CTvChannel &c)
 {
     String8 cmd;
     cmd = String8("delete  from srv_table where srv_table.db_ts_id = ") + String8::format("%d", c.getID());
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
     return 0;
 }
 
@@ -743,13 +743,13 @@ void CTvProgram::deleteProgram(int progId)
     String8 cmd;
 
     cmd = String8("delete  from srv_table where srv_table.db_id = ") + String8::format("%d", progId);
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 }
 
 int CTvProgram::CleanAllProgramBySrvType(int srvType)
 {
     String8 cmd = String8("delete  from srv_table where service_type = ") + String8::format("%d", srvType);
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
     return 0;
 }
 
@@ -866,8 +866,8 @@ int CTvProgram::getCurrentAudio(String8 defaultLang)
         id = c.getInt(0);
         LOGD("getCurrentAudio a id = %d", id);
         if (id < 0 && mvAudios.size() > 0) {
-            LOGD("getCurrentAudio defaultLang.isEmpty() =%s= %d", defaultLang.string(), defaultLang.isEmpty());
-            if (!defaultLang.isEmpty()) {
+            LOGD("getCurrentAudio defaultLang.isEmpty() =%s= %d", defaultLang.c_str(), defaultLang.length());
+            if (!defaultLang.length()) {
                 for (int i = 0; i < (int)mvAudios.size(); i++) {
                     LOGD("getCurrentAudio a mvAudios[i] = %x", (long)mvAudios[i]);
                     if (mvAudios[i]->getLang() == defaultLang) {
@@ -901,7 +901,7 @@ int CTvProgram::updateAudioChannel(int progId, int ch)
     cmd = String8("update srv_table set aud_track =") + "\'" + String8::format("%d", ch) + "\'"
           + String8(" where srv_table.db_id = ") + String8::format("%d", progId);
 
-    return CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    return CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 }
 
 int CTvProgram::getSubtitleIndex(int progId)
@@ -919,7 +919,7 @@ int CTvProgram::getSubtitleIndex(int progId)
 int CTvProgram::setSubtitleIndex(int progId, int index)
 {
     String8 cmd = String8("update srv_table set current_sub = ") + String8::format("%d", index) + String8(" where db_id = ") + String8::format("%d", progId);
-    return CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    return CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 }
 
 int CTvProgram::getCurrAudioTrackIndex()
@@ -943,7 +943,7 @@ void CTvProgram::setCurrAudioTrackIndex(int programId, int audioIndex)
     cmd = String8("update srv_table set current_aud = ")
           + String8::format("%d", audioIndex) + String8(" where srv_table.db_id = ") + String8::format("%d", programId);
 
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 }
 
 void CTvProgram::setFavoriteFlag(int progId, bool bFavor)
@@ -953,7 +953,7 @@ void CTvProgram::setFavoriteFlag(int progId, bool bFavor)
     cmd = String8("update srv_table set favor = ")
           + String8::format("%d", bFavor ? 1 : 0) + String8(" where srv_table.db_id = ") + String8::format("%d", progId);
 
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 }
 
 void CTvProgram::setSkipFlag(int progId, bool bSkipFlag)
@@ -963,7 +963,7 @@ void CTvProgram::setSkipFlag(int progId, bool bSkipFlag)
     cmd = String8("update srv_table set skip = ") + String8::format("%d", bSkipFlag ? 1 : 0)
           + String8(" where srv_table.db_id = ") + String8::format("%d", progId);
 
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 }
 
 void CTvProgram::updateProgramName(int progId, String8 strName)
@@ -971,10 +971,10 @@ void CTvProgram::updateProgramName(int progId, String8 strName)
     String8 newName = String8("xxx") + strName;
     String8 cmd;
 
-    cmd = String8("update srv_table set name =") + "\'" + String8::format("%s", newName.string()) + "\'"
+    cmd = String8("update srv_table set name =") + "\'" + String8::format("%s", newName.c_str()) + "\'"
           + String8(" where srv_table.db_id = ") + String8::format("%d", progId);
 
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 }
 
 void CTvProgram::swapChanOrder(int ProgId1, int chanOrderNum1, int ProgId2, int chanOrderNum2)
@@ -983,12 +983,12 @@ void CTvProgram::swapChanOrder(int ProgId1, int chanOrderNum1, int ProgId2, int 
 
     cmd = String8("update srv_table set chan_order = ") + String8::format("%d", chanOrderNum2)
           + String8(" where db_id = ") + String8::format("%d", ProgId1);
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 
     String8 cmd2;
     cmd2 = String8("update srv_table set chan_order = ") + String8::format("%d", chanOrderNum1)
            + String8(" where db_id = ") + String8::format("%d", ProgId2);
-    CTvDatabase::GetTvDb()->exeSql(cmd2.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd2.c_str());
 }
 
 void CTvProgram::setLockFlag(int progId, bool bLockFlag)
@@ -998,7 +998,7 @@ void CTvProgram::setLockFlag(int progId, bool bLockFlag)
     cmd = String8("update srv_table set lock = ") + String8::format("%d", bLockFlag ? 1 : 0)
           + String8(" where srv_table.db_id = ") + String8::format("%d", progId);
 
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 }
 
 bool CTvProgram::getLockFlag()

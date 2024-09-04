@@ -191,7 +191,7 @@ int CTvEvent::selectByID(int id, CTvEvent &evt)
     String8 sql;
 
     sql = String8("select * from evt_table where evt_table.db_id = ") + String8::format("%d", id);
-    CTvDatabase::GetTvDb()->select(sql.string(), c);
+    CTvDatabase::GetTvDb()->select(sql.c_str(), c);
     if (c.moveToFirst()) {
         evt.InitFromCursor(c);
     } else {
@@ -210,7 +210,7 @@ int CTvEvent::bookEvent(int evtId, bool bBookFlag)
     cmd = String8("update evt_table set sub_flag=") + String8::format("%d", bBookFlag)
           + String8(" where event_id=") + String8::format("%d", evtId);
 
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 
     return 0;
 }

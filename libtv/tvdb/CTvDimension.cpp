@@ -386,7 +386,7 @@ void CTvDimension::setLockStatus(int valueIndex, int status)
         String8 cmd = String8("update dimension_table set locked") + String8::format("%d", valueIndex);
         cmd += String8("=") + String8::format("%d", status) + String8(" where db_id = ") + String8::format("%d", id);
 
-        CTvDatabase::GetTvDb()->exeSql(cmd.string());
+        CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
     }
 }
 
@@ -471,8 +471,8 @@ void CTvDimension::insertNewDimension(const int region, String8 regionName, Stri
     cmd += String8("abbrev3,text3,locked3,abbrev4,text4,locked4,abbrev5,text5,locked5,abbrev6,text6,locked6,");
     cmd += String8("abbrev7,text7,locked7,abbrev8,text8,locked8,abbrev9,text9,locked9,abbrev10,text10,locked10,");
     cmd += String8("abbrev11,text11,locked11,abbrev12,text12,locked12,abbrev13,text13,locked13,abbrev14,text14,locked14,");
-    cmd += String8("abbrev15,text15,locked15) values(") + String8::format("%d", region) + String8(",'") + regionName.string();
-    cmd += String8("','") + name.string() + String8("',0,") + String8::format("%d", size) + String8(",") + String8::format("%d", indexj) + String8(",0");
+    cmd += String8("abbrev15,text15,locked15) values(") + String8::format("%d", region) + String8(",'") + regionName.c_str();
+    cmd += String8("','") + name.c_str() + String8("',0,") + String8::format("%d", size) + String8(",") + String8::format("%d", indexj) + String8(",0");
     for (int i = 0; i < 16; i++) {
         if (i < size) {
             cmd += String8(",'") + String8::format("%s", abbrev[i]) + String8("'");
@@ -486,7 +486,7 @@ void CTvDimension::insertNewDimension(const int region, String8 regionName, Stri
     }
 
     cmd += String8(")");
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 }
 /**
  * ??????Standard ATSC V-Chip Dimensions

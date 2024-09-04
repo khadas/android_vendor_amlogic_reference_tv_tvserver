@@ -1068,7 +1068,7 @@ int CTv::playDvbcProgram ( int progId )
         return -1;
     }
 
-    LOGD("%s, prog name = %s\n", __FUNCTION__,  prog.getName().string() );
+    LOGD("%s, prog name = %s\n", __FUNCTION__,  prog.getName().c_str());
     CTvChannel channel;
     prog.getChannel ( channel );
 

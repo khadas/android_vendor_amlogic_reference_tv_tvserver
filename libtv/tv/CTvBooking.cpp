@@ -56,7 +56,7 @@ int CTvBooking::selectByID(int id, CTvBooking &CtvBook)
     String8 sql;
 
     sql = String8("select * from booking_table where booking_table.db_evt_id = ") + String8::format("%d", id);
-    CTvDatabase::GetTvDb()->select(sql.string(), c);
+    CTvDatabase::GetTvDb()->select(sql.c_str(), c);
     if (c.moveToFirst()) {
         CtvBook.InitFromCursor(c);
     } else {
@@ -107,13 +107,13 @@ int CTvBooking::bookProgram(CTvProgram &prog, CTvEvent &evt)
           + String8("start,duration,flag,status,file_name,vid_pid,vid_fmt,aud_pids,aud_fmts,aud_languages,")
           + String8("sub_pids,sub_types,sub_composition_page_ids,sub_ancillary_page_ids,sub_languages,")
           + String8("ttx_pids,ttx_types,ttx_magazine_numbers,ttx_page_numbers,ttx_languages, other_pids,from_storage,repeat)")
-          + String8("values(") + String8::format("%d,", prog.getID()) + String8::format("%d,", evt.getEventId()) + progName.string() + String8(",") + evtName.string()
+          + String8("values(") + String8::format("%d,", prog.getID()) + String8::format("%d,", evt.getEventId()) + progName.c_str() + String8(",") + evtName.c_str()
           + String8::format("%ld,", evt.getStartTime()) + String8::format("%ld,", evt.getEndTime() - evt.getStartTime()) + String8::format("%d,", flag)
           + String8::format("%d,", status) + String8(",") + String8::format("%d,", prog.getVideo()->getPID()) + String8::format("%d,", prog.getVideo()->getFormat())
-          + String8::format("%d,", prog.getAudio(0)->getPID()) + String8::format("%d,", prog.getAudio(0)->getFormat()) + prog.getAudio(0)->getLang().string()
+          + String8::format("%d,", prog.getAudio(0)->getPID()) + String8::format("%d,", prog.getAudio(0)->getFormat()) + prog.getAudio(0)->getLang().c_str()
           + String8(" , , , , , , , , , , , , ,)");
 
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 
     return 0;
 }
@@ -125,7 +125,7 @@ int CTvBooking::deleteBook(int evtIdFlag)
     cmd = String8("delete from booking_table where db_evt_id=")
           + String8::format("%d", evtIdFlag);
 
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 
     return 0;
 }
@@ -137,7 +137,7 @@ int CTvBooking::bookEvent(int evtId, bool bBookFlag)
     cmd = String8("update evt_table set sub_flag=") + String8::format("%d", bBookFlag)
           + String8(" where db_id=") + String8::format("%d", evtId);
 
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 
     if (true == bBookFlag) {
         CTvEvent evt;

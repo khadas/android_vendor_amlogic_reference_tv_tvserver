@@ -226,7 +226,7 @@ int CTvDatabase::importXmlToDB(const char *xmlPath)
                 cmd += String8::format("\'%d\'", channelNum) + String8(")");
             }
             //LOGD("exeSql string = %s\n", cmd.string());
-            exeSql(cmd.string());
+            exeSql(cmd.c_str());
         }
     }
 
@@ -255,7 +255,7 @@ int CTvDatabase::insert256AtvProgForSkyworth()
         String8 insert_ts = String8("insert into ts_table(db_id, src, db_net_id, ts_id, freq, symb, mod, bw, snr, ber, strength, db_sat_para_id, polar, std, aud_mode, flags, dvbt_flag) values (");
         insert_ts += String8::format("'%d'", i);
         insert_ts += String8(", '4', '-1', '-1', '44250000', '0', '0', '0', '0', '0', '0', '-1', '-1', '-1', '1', '0', '0')");
-        exeSql(insert_ts.string());
+        exeSql(insert_ts.c_str());
         String8 insert_srv = String8("insert into srv_table(db_id, src, db_net_id, db_ts_id, name, service_id, service_type, eit_schedule_flag, eit_pf_flag, running_status, free_ca_mode, volume, aud_track, pmt_pid, vid_pid, vid_fmt, scrambled_flag, current_aud, aud_pids, aud_fmts, aud_langs, aud_types, current_sub, sub_pids, sub_types, sub_composition_page_ids, sub_ancillary_page_ids, sub_langs, current_ttx, ttx_pids, ttx_types, ttx_magazine_nos, ttx_page_nos, ttx_langs, chan_num, skip, lock, favor, lcn, sd_lcn, hd_lcn, default_chan_num, chan_order, lcn_order, service_id_order, hd_sd_order, db_sat_para_id, dvbt2_plp_id, major_chan_num, minor_chan_num, access_controlled, hidden, hide_guide, source_id, sdt_ver) values (");
         insert_srv += String8::format("'%d'", i);
         insert_srv += String8(" , '4', '-1', ");
@@ -263,7 +263,7 @@ int CTvDatabase::insert256AtvProgForSkyworth()
         insert_srv += String8(", 'xxxATV Program', '-1', '3', '-1', '-1', '-1', '-1', '50', '1', '-1', '-1', '-1', '0', '-1', '-1', '-1', 'Audio1', '0', '-1', ' ', ' ', ' ', ' ', ' ', '-1', ' ', ' ', ' ', ' ', ' ', '-1', '1', '0', '0', '-1', '-1', '-1', '-1', ");
         insert_srv += String8::format("'%d'", i);
         insert_srv += String8(" , '0', '0', '0', '-1', '255', '0', '0', '0', '0', '0', '0', '255') ");
-        exeSql(insert_srv.string());
+        exeSql(insert_srv.c_str());
     }
     commitTransaction();
 #endif

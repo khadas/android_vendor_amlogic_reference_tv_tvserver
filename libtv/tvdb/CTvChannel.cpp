@@ -272,7 +272,7 @@ int CTvChannel::SelectByFreq(int freq, CTvChannel &channel)
         }
 
         cmd = String8("delete  from ts_table where ts_table.freq = ") + String8::format("%d", freq);
-        CTvDatabase::GetTvDb()->exeSql(cmd.string());
+        CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
     } while (false);
 
     c.close();
@@ -294,7 +294,7 @@ int CTvChannel::DeleteBetweenFreq(int beginFreq, int endFreq)
             do {
                 channel.createFromCursor(c);
                 cmd = String8("delete  from ts_table where ts_table.freq = ") + String8::format("%d", channel.frequency);
-                CTvDatabase::GetTvDb()->exeSql(cmd.string());
+                CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
             } while (c.moveToNext());
         } else {
             iOutRet = -1;
@@ -310,7 +310,7 @@ int CTvChannel::DeleteBetweenFreq(int beginFreq, int endFreq)
 int CTvChannel::CleanAllChannelBySrc(int src)
 {
     String8 cmd = String8("delete from ts_table where src = ") + String8::format("%d", src);
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
     return 0;
 }
 
@@ -342,8 +342,8 @@ int CTvChannel::updateByID(int progID, int std, int freq, int fineFreq)
                   String8(", freq = ") + String8::format("%d", freq) +
                   String8(", flags = ") + String8::format("%d", fineFreq) +
                   String8(" where ts_table.db_id = ") + String8::format("%d", progID);
-    LOGD("%s, cmd = %s\n", "TV", cmd.string());
-    CTvDatabase::GetTvDb()->exeSql(cmd.string());
+    LOGD("%s, cmd = %s\n", "TV", cmd.c_str());
+    CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
 
     return 0;
 }
