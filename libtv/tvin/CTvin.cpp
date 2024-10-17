@@ -51,7 +51,9 @@
 #define CVBS_H_ACTIVE   (720)
 #define CVBS_V_ACTIVE   (480)
 #define CODEC_MM_CMA_4K (300)//codecmm support 4k
+#define CODEC_MM_CMA_LOW (160)
 #define HDMIN_BUFFER_SIZE_LIMIT (290)//buffer size for hdmin 4k
+#define HDMIN_BUFFER_SIZE_LIMIT_LOW (89)//buffer size for hdmin 1080P
 #define ATV_BUFFER_SIZE_LIMIT_2 (120)//buffer size for atv
 #define ATV_BUFFER_SIZE_LIMIT_1 (77)//buffer size for atv
 
@@ -423,9 +425,10 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
 #if RESMAN_SUPPORT_PREEMPT
         char argsize[32] = {0};
         int vdin_mm_size = 0;
+        bool isAtv = false;
         struct resman_para res_status;
         char value[PROPERTY_VALUE_MAX] = {0};
-        int try_count;
+        int try_count = 0;
         memset(&res_status, 0, sizeof(res_status));
         res_status.k = RESMAN_ID_CODEC_MM;
         res_status.v.query.type = RESMAN_TYPE_CODEC_MM;
@@ -436,7 +439,7 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
         property_get("vendor.media.vdin.waitnumber", value, "100");
         try_count  = atoi(value);
 
-        bool isAtv = false;
+
         if (TVIN_PORT_CVBS0 <= m_tvin_param.port && m_tvin_param.port <= TVIN_PORT_CVBS7) {
             isAtv = true;
             LOGE ("isatv true\n");
@@ -444,7 +447,7 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
 
         /*vdin*/
         if (Resman_Query((void *)&res_status) >= 0)
-            LOGI ( "res_status.v.query.avail 0x%x res_status.v.query.value 0x%x\n",res_status.v.query.avail,res_status.v.query.value);
+            LOGI ( "codec mm avail 0x%x codec mm value 0x%x\n",res_status.v.query.avail,res_status.v.query.value);
         if (res_status.v.query.value >= CODEC_MM_CMA_4K) {
             vdin_mm_size = (res_status.v.query.value - 50 * 3 > HDMIN_BUFFER_SIZE_LIMIT) ? HDMIN_BUFFER_SIZE_LIMIT : res_status.v.query.value - 50 * 3;
             if (isAtv) {
@@ -453,7 +456,7 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
             }
         }
         else {
-            vdin_mm_size = (res_status.v.query.value > 50) ? (res_status.v.query.value - 50) : res_status.v.query.value;
+            vdin_mm_size =( res_status.v.query.value <= CODEC_MM_CMA_LOW) ?  HDMIN_BUFFER_SIZE_LIMIT_LOW : (res_status.v.query.value - 50);
             if (isAtv)
                 vdin_mm_size = vdin_mm_size > ATV_BUFFER_SIZE_LIMIT_1 ? ATV_BUFFER_SIZE_LIMIT_1 : vdin_mm_size;
         }
