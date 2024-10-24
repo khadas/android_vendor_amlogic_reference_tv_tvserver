@@ -16,6 +16,7 @@
 #include <errno.h>
 #include <CTvLog.h>
 #include <tvutils.h>
+#include <cutils/properties.h>
 
 #include "tvsetting/TvKeyData.h"
 #include <tvconfig.h>
@@ -151,6 +152,7 @@ int CHDMIRxManager::SetHdmiPortCecPhysicAddr()
     int val = CalHdmiPortCecPhysicAddr();
     sprintf(buf, "%x", val);
     tvWriteSysfs(HDMI_CEC_PORT_SEQUENCE, buf);
+    property_set("vendor.tv.hdmi.tv_sequence", "1");
     memset(buf, 0, sizeof(buf));
     sprintf(buf, "%d", val);
     int isLoadEdidWithPort = config_get_int(CFG_SECTION_HDMI, TV_CONFIG_LOAD_EDID_WITH_PORT_EN, 1);
