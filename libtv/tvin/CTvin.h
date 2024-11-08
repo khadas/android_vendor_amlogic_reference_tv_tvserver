@@ -645,6 +645,7 @@ typedef enum tv_hdmi_edid_version_e {
     HDMI_EDID_VER_14 = 0,
     HDMI_EDID_VER_20,
     HDMI_EDID_VER_AUTO,
+    HDMI_EDID_VER_21,
     HDMI_EDID_VER_MAX,
 } tv_hdmi_edid_version_t;
 

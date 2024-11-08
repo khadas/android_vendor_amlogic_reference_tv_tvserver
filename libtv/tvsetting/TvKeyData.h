@@ -24,6 +24,7 @@
 #define TV_CONFIG_LOAD_EDID_WITH_PORT_EN            "hdmi.edid.load.with.port.en"
 #define TV_CONFIG_EDID14_FILE_PATH                  "/mnt/vendor/odm_ext/etc/tvconfig/hdmi/port_14.bin"
 #define TV_CONFIG_EDID20_FILE_PATH                  "/mnt/vendor/odm_ext/etc/tvconfig/hdmi/port_20.bin"
+#define TV_CONFIG_EDID21_FILE_PATH                  "/mnt/vendor/odm_ext/etc/tvconfig/hdmi/port_21.bin"
 
 #define TV_CONFIG_HDMI_EDID_BIN_CHECKSOURCE_EN      "hdmi.edid.bin.checksource.en"
 #define AMLDOLBY_VISION_TV_KO_PATH                   "odm/lib/modules/dovi_tv.ko"

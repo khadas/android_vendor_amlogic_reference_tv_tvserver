@@ -3590,8 +3590,17 @@ int CTv::LoadEdidData(int isNeedBlackScreen, int isDolbyVisionEnable, int isDlgV
             char tmp[32] = {0};
             int EdidVersion = 0;
             for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
-                EdidVersion |= (SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i)<<(4*i-4));
+                //EdidVersion |= (SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i)<<(4*i-4));
+                int version = SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i);
+                if (version == HDMI_EDID_VER_21) {
+                    EdidVersion |= (HDMI_EDID_VER_20 <<(4*i-4));
+                } else if (version == HDMI_EDID_VER_20) {
+                    EdidVersion |= (8 <<(4*i-4));//20 use 0x8
+                } else {
+                    EdidVersion |= (version <<(4*i-4));//20 use 0x8
+                }
             }
+            LOGD("%s:init edid version: 0x%x\n", __FUNCTION__, EdidVersion);
             sprintf(tmp, "%x", EdidVersion);
             SSMSetHDMIEdidVersion(tmp);
             mInitEdidVersion = false;
@@ -3639,53 +3648,57 @@ int CTv::SetHdmiEdidVersion(tv_hdmi_port_id_t port, tv_hdmi_edid_version_t versi
 
     LOGD("%s: port: %d, curent source: %d, setVersion: %d.\n", __FUNCTION__, port, m_source_input, version);
 
-    if (m_source_input == (port + 4) ) {
-        tv_hdmi_edid_version_t currentVersion = SSMReadHDMIEdidVersion(port);
-        if (currentVersion != version) {
-            ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
-            mpTvin->Tvin_StopDecoder();
+    tv_hdmi_edid_version_t currentVersion = SSMReadHDMIEdidVersion(port);
+    if (currentVersion != version) {
+        ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+        mpTvin->Tvin_StopDecoder();
 
-            char tmp[32] = {0};
-            int setValue = 0;
-            for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
-                setValue |= (SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i)<<(4*i-4));
-            }
-            setValue &=  (~(0xf << (4*port - 4)));
-            setValue |=  (version << (4*port - 4));
-            LOGD("%s: new all edid version: 0x%x\n", __FUNCTION__, setValue);
-            sprintf(tmp, "%x", setValue);
-            setBootEnv(UBOOTENV_EDID_VERSION, tmp);
-            SSMSetHDMIEdidVersion(tmp);
+        int setVersion = version;
+        if (version == HDMI_EDID_VER_21) {
+            setVersion = HDMI_EDID_VER_20;
+        } else if (version == HDMI_EDID_VER_20) {
+            setVersion = 8;//set edid 2.0
+        }
 
-            //when change HDMI2.0 ,also change VRR status
-            /*if (TV_GetVRREnable()) {
-                vpp_picture_mode_t CurrentPQmode = tvGetPQMode();
-                if ( VPP_PICTURE_MODE_GAME ==CurrentPQmode) {
-                    if ((0 == version) && mVrrStatus) {
-                        tvWriteSysfs(VRR_FUNC_CTRL_PATH, 0 );
-                        mVrrStatus = false;
-                       LOGD("%s: update VRR status:[%d]\n", __FUNCTION__, mVrrStatus);
-                    } else if ((1 == version) && !mVrrStatus) {
-                        tvWriteSysfs(VRR_FUNC_CTRL_PATH, 1 );
-                        mVrrStatus = true;
-                        LOGD("%s: update VRR status:[%d]\n", __FUNCTION__, mVrrStatus);
-                    } else {
-                        LOGD("%s: needn't update VRR", __FUNCTION__);
-                    }
+        char tmp[32] = {0};
+        int setValue = 0;
+        for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
+            setValue |= (SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i)<<(4*i-4));
+        }
+        setValue &=  (~(0xf << (4*port - 4)));
+        setValue |=  (setVersion << (4*port - 4));
+        LOGD("%s: new all edid version: 0x%x\n", __FUNCTION__, setValue);
+        sprintf(tmp, "%x", setValue);
+        setBootEnv(UBOOTENV_EDID_VERSION, tmp);
+        SSMSetHDMIEdidVersion(tmp);
+
+        //when change HDMI2.0 ,also change VRR status
+        /*if (TV_GetVRREnable()) {
+            vpp_picture_mode_t CurrentPQmode = tvGetPQMode();
+            if ( VPP_PICTURE_MODE_GAME ==CurrentPQmode) {
+                if ((0 == version) && mVrrStatus) {
+                    tvWriteSysfs(VRR_FUNC_CTRL_PATH, 0 );
+                    mVrrStatus = false;
+                   LOGD("%s: update VRR status:[%d]\n", __FUNCTION__, mVrrStatus);
+                } else if ((1 == version) && !mVrrStatus) {
+                    tvWriteSysfs(VRR_FUNC_CTRL_PATH, 1 );
+                    mVrrStatus = true;
+                    LOGD("%s: update VRR status:[%d]\n", __FUNCTION__, mVrrStatus);
+                } else {
+                    LOGD("%s: needn't update VRR", __FUNCTION__);
                 }
-            }*/
-
-            if (mIsLoadEdidWithPort) {
-                mHDMIRxManager.HdmiRxEdidUpdateWithPort(port);
-            } else {
-                mHDMIRxManager.HdmiRxEdidUpdate();
             }
+        }*/
+
+        if (mIsLoadEdidWithPort) {
+            mHDMIRxManager.HdmiRxEdidUpdateWithPort(port);
         } else {
-            LOGD("%s: same EDID version, no need set.\n", __FUNCTION__);
+            mHDMIRxManager.HdmiRxEdidUpdate();
         }
     } else {
-        LOGD("%s: not curent source, don't set.\n", __FUNCTION__);
+        LOGD("%s: same EDID version, no need set.\n", __FUNCTION__);
     }
+
 
     return 0;
 }
