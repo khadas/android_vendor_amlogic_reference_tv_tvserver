@@ -103,6 +103,7 @@ int tvFlashRead(const char *partition_name, long offset,unsigned char *buffer, u
 int isSysfsExist(const char *path);
 int getKernelMajorVersion(void);
 int getKernelMinorVersion(void);
+bool hasFileWithSubstring(const std::string& directory, const std::string& substring);
 
 
 //add for PQ

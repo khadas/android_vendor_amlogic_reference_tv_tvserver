@@ -1444,6 +1444,8 @@ int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLo
     int ret = 0;
     int isCheckBinFileBySource = config_get_int(CFG_SECTION_HDMI, TV_CONFIG_HDMI_EDID_BIN_CHECKSOURCE_EN, 0);
     const char *edidDirPath = config_get_str(CFG_SECTION_HDMI, CFG_HDMI_EDID_FILE_PATH, "/mnt/vendor/odm_ext/etc/tvconfig/hdmi");
+    const char *subString = "21";
+    bool support21Edid = hasFileWithSubstring(edidDirPath, subString);
 
     char fileSuffix_14[32] = {0};
     char fileSuffix_20[32] = {0};
@@ -1453,16 +1455,25 @@ int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLo
         strcat(fileSuffix_20, "_dv");
         strcat(fileSuffix_21, "_dv");
     }
+
     if (isLoadDLGEdid) {
-        strcat(fileSuffix_20, "_dlg");
+        if (support21Edid) {
+            strcat(fileSuffix_21, "_dlg");
+        } else {
+            strcat(fileSuffix_20, "_dlg");
+        }
     }
 
     if (isLoadQMSEdid) {
-        strcat(fileSuffix_20, "_qms");
+        if (support21Edid) {
+            strcat(fileSuffix_21, "_qms");
+        } else {
+            strcat(fileSuffix_20, "_qms");
+        }
     }
 
-    LOGD("%s: 1.4 edid suffix:[%s], 2.0 edid suffix:[%s]， 2.1 edid suffix:[%s]\n",
-        __FUNCTION__, fileSuffix_14, fileSuffix_20, fileSuffix_21);
+    LOGD("%s: support21Edid[%d], 1.4 edid suffix:[%s], 2.0 edid suffix:[%s]， 2.1 edid suffix:[%s]\n",
+        __FUNCTION__, support21Edid, fileSuffix_14, fileSuffix_20, fileSuffix_21);
 
     for (int portId = 1; portId < 5; portId++) {
 
@@ -1473,41 +1484,50 @@ int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLo
         char edid20FilePath[100] = {0};
         char edid21FilePath[100] = {0};
 
+        //The order of Edid data is 1.4 2.1 2.0
         LOGD("%s: port[%d], load EDID!\n", __FUNCTION__, portId);
         if (isCheckBinFileBySource) {
             for (int edidNum = 1; edidNum < 4; edidNum++) {
                 if (edidNum%3 == 1) {
                     sprintf(edid14FilePath, "%s/port%d_14%s.bin", edidDirPath, portId, fileSuffix_14);
                 } else if (edidNum%3 == 2) {
-                    if (isLoadDLGEdid) {
+                    if (isLoadDLGEdid && !support21Edid) {
                         sprintf(edid20FilePath, "%s/port%d%s.bin", edidDirPath, portId, fileSuffix_20);
                     } else {
                         sprintf(edid20FilePath, "%s/port%d_20%s.bin", edidDirPath, portId, fileSuffix_20);
                     }
                 } else {
-                        sprintf(edid21FilePath, "%s/port%d_21%s.bin", edidDirPath, portId, fileSuffix_21);
+                    if (support21Edid) {
+                        if (isLoadDLGEdid) {
+                            sprintf(edid21FilePath, "%s/port%d%s.bin", edidDirPath, portId, fileSuffix_21);
+                        } else {
+                            sprintf(edid21FilePath, "%s/port%d_21%s.bin", edidDirPath, portId, fileSuffix_21);
+                        }
+                    }
                 }
             }
         } else {
             sprintf(edid14FilePath, "%s", TV_CONFIG_EDID14_FILE_PATH);
-            sprintf(edid21FilePath, "%s", TV_CONFIG_EDID20_FILE_PATH);
-            sprintf(edid21FilePath, "%s", TV_CONFIG_EDID20_FILE_PATH);
+            sprintf(edid20FilePath, "%s", TV_CONFIG_EDID20_FILE_PATH);
+            sprintf(edid21FilePath, "%s", TV_CONFIG_EDID21_FILE_PATH);
+        }
+
+        if (!support21Edid) {
+            LOGD("21 edid file unexist, use 20 instead of 21!\n");
+            memset(edid21FilePath, 0, sizeof(edid21FilePath));
+            memcpy(edid21FilePath, edid20FilePath, sizeof(edid20FilePath));
         }
 
         edidSize14 = getEdidFileSize(edid14FilePath);
-        edidSize20 = getEdidFileSize(edid20FilePath);
         edidSize21 = getEdidFileSize(edid21FilePath);
-        if (edidSize14 == -1 || edidSize20 == -1) {
+
+        if (edidSize14 == -1 || edidSize21 == -1) {
             LOGD("%s: port:%d, edid bin no exist, return!\n", __FUNCTION__, portId);
             continue;
         }
 
-        if (edidSize21 == 256) {
-            LOGD("%s: edid3 Size is 256, set 512!\n", __FUNCTION__);
-            edidSize21 = 512;
-        } else {
-            edidSize21 = 0;
-        }
+        edidSize20 = getEdidFileSize(edid20FilePath);
+        if (edidSize20 == -1) edidSize20 = 0;
 
         unsigned char hdmi_edid_data_load_buf[edidSize14 + edidSize20 + edidSize21];
         //load edid14 data
@@ -1515,23 +1535,21 @@ int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLo
         memset(hdmi_edid14_data_read_buf, 0, edidSize14);
         ReadDataFromFile(edid14FilePath, 0, edidSize14, hdmi_edid14_data_read_buf);
         memcpy(hdmi_edid_data_load_buf, hdmi_edid14_data_read_buf, edidSize14);
-        //load edid20 data
-        unsigned char hdmi_edid20_data_read_buf[edidSize20];
-        memset(hdmi_edid20_data_read_buf, 0, edidSize20);
-        ReadDataFromFile(edid20FilePath, 0, edidSize20, hdmi_edid20_data_read_buf);
-        memcpy(hdmi_edid_data_load_buf + edidSize14, hdmi_edid20_data_read_buf, edidSize20);
         //load edid21 data
-
-        int type = getLoadEdidType(edidSize14, edidSize20);
-        if (edidSize21) {
-            unsigned char hdmi_edid21_data_read_buf[edidSize21];
-            memset(hdmi_edid21_data_read_buf, 0, edidSize21);
-            ReadDataFromFile(edid21FilePath, 0, edidSize21, hdmi_edid21_data_read_buf);
-            memcpy(hdmi_edid_data_load_buf + edidSize14 + edidSize20, hdmi_edid21_data_read_buf, edidSize21);
-            type = 1;//default use 512+512
+        unsigned char hdmi_edid21_data_read_buf[edidSize21];
+        memset(hdmi_edid21_data_read_buf, 0, edidSize21);
+        ReadDataFromFile(edid21FilePath, 0, edidSize21, hdmi_edid21_data_read_buf);
+        memcpy(hdmi_edid_data_load_buf + edidSize14, hdmi_edid21_data_read_buf, edidSize21);
+        //load edid20 data
+        if (edidSize20) {
+            unsigned char hdmi_edid20_data_read_buf[edidSize20];
+            memset(hdmi_edid20_data_read_buf, 0, edidSize20);
+            ReadDataFromFile(edid20FilePath, 0, edidSize20, hdmi_edid20_data_read_buf);
+            memcpy(hdmi_edid_data_load_buf + edidSize14 + edidSize21, hdmi_edid20_data_read_buf, edidSize20);
         }
 
-        LoadEdidDataWithPort(portId, type, edidSize14+edidSize20+edidSize21, hdmi_edid_data_load_buf);
+        int type = getLoadEdidType(edidSize14, edidSize21, edidSize20);
+        LoadEdidDataWithPort(portId, type, edidSize14+edidSize21+edidSize20, hdmi_edid_data_load_buf);
     }
 
     return ret;
@@ -1608,18 +1626,27 @@ int getEdidFileSize(char *fileName) {
     return -1;
 }
 
-int getLoadEdidType(int file1Size, int file2Size) {
-
-    int ret = 2;
-    if (file1Size == 256) {
-        if (file2Size ==256) {
-            ret = 0;
-        } else if (file2Size == 512) {
-            ret = 2;
+int getLoadEdidType(int file14Size, int file21Size, int file20Size) {
+    int ret = EDID_TYPE_256_PLUS_512;
+    if (file14Size == 256) {
+        if (file21Size ==256) {
+            if (file20Size == 256) {
+                ret = EDID_TYPE_256_PLUS_256_PLUS_256;
+            } else {
+                ret = EDID_TYPE_256_PLUS_256;
+            }
+        } else if (file21Size == 512) {
+            if (file20Size == 512) {
+                ret = EDID_TYPE_256_PLUS_512_PLUS_512;
+            } else if (file20Size == 256) {
+                ret = EDID_TYPE_256_PLUS_512_PLUS_256;
+            } else {
+                ret = EDID_TYPE_256_PLUS_512;
+            }
         }
-    } else if (file1Size == 512) {
-        if (file2Size == 512) {
-            ret = 1;
+    } else if (file14Size == 512) {
+        if (file21Size == 512) {
+            ret = EDID_TYPE_512_PLUS_512;
         }
     }
     return ret;

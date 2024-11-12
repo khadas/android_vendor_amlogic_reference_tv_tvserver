@@ -96,6 +96,15 @@
 
 #define CS_AUDIO_NOLINEPOINTS_FILE_PATH_CFG     "ssm.audio.nolinepoints.file.path"
 #define CS_AUDIO_NOLINEPOINTS_FILE_OFFSET_CFG   "ssm.audio.nolinepoints.file.offset"
+
+#define EDID_TYPE_256_PLUS_256 0
+#define EDID_TYPE_512_PLUS_512 1
+#define EDID_TYPE_256_PLUS_512 2
+#define EDID_TYPE_256_PLUS_256_PLUS_256 3
+#define EDID_TYPE_256_PLUS_512_PLUS_256 4
+#define EDID_TYPE_256_PLUS_512_PLUS_512 5
+
+
 int ReadKeyData(const char *key_name, unsigned char data_buf[], int rd_size);
 int WriteKeyData(const char *key_name, int wr_size, char data_buf[]);
 
@@ -144,7 +153,7 @@ int GetAudioNoLinePointsDataFromFile(int offset, int size, unsigned char data_bu
 int SaveAudioNoLinePointsDataToFile(int offset, int size, unsigned char data_buf[]);
 
 int getEdidFileSize(char *fileName);
-int getLoadEdidType(int file1Size, int file2Size);
+int getLoadEdidType(int file14Size, int file21Size, int file20Size);
 int LoadEdidDataWithPort(int port, int type, int dataSize, unsigned char dataBuf[]);
 
 #ifdef __cplusplus

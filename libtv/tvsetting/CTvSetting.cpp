@@ -1567,6 +1567,17 @@ tv_hdmi_edid_version_t SSMReadHDMIEdidVersion(tv_hdmi_port_id_t port)
     return (tv_hdmi_edid_version_t)tmp_val;
 }
 
+int UiEdidVerConvertKernelEdidVer(tv_hdmi_edid_version_t ver)
+{
+    int ret = (int)ver;
+    if (ver == HDMI_EDID_VER_20) {
+        ret = 8;//kernel ver 20 is 0x8
+    } else if (ver == HDMI_EDID_VER_21) {
+        ret = 1;//kernel ver 21 is 0x1
+    }
+    return ret;
+}
+
 int SSMHDMIEdidRestoreDefault(tv_hdmi_edid_version_t edid_version)
 {
     int i = 0;

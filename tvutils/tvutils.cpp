@@ -41,6 +41,10 @@
 #include <vector>
 #include <map>
 #include <string>
+
+#include <iostream>
+#include <dirent.h>
+
 using namespace android;
 
 //static pthread_mutex_t file_attr_control_flag_mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -799,6 +803,27 @@ bool isFileExist(const char *file_name)
     struct stat tmp_st;
 
     return stat(file_name, &tmp_st) == 0;
+}
+
+bool hasFileWithSubstring(const std::string& directory, const std::string& substring) {
+    DIR* dir = opendir(directory.c_str());
+    if (!dir) {
+        std::cerr << "Error opening directory: " << directory << std::endl;
+        return false;
+    }
+
+    struct dirent* entry;
+    while ((entry = readdir(dir)) != nullptr) {
+        std::string filename = entry->d_name;
+
+        if (entry->d_type == DT_REG && filename.find(substring) != std::string::npos) {
+            closedir(dir);
+            return true;
+        }
+    }
+
+    closedir(dir);
+    return false;
 }
 
 int GetPlatformHaveDDFlag()

@@ -3586,15 +3586,7 @@ int CTv::LoadEdidData(int isNeedBlackScreen, int isDolbyVisionEnable, int isDlgV
             char tmp[32] = {0};
             int EdidVersion = 0;
             for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
-                //EdidVersion |= (SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i)<<(4*i-4));
-                int version = SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i);
-                if (version == HDMI_EDID_VER_21) {
-                    EdidVersion |= (HDMI_EDID_VER_20 <<(4*i-4));
-                } else if (version == HDMI_EDID_VER_20) {
-                    EdidVersion |= (8 <<(4*i-4));//20 use 0x8
-                } else {
-                    EdidVersion |= (version <<(4*i-4));//20 use 0x8
-                }
+                EdidVersion |= (UiEdidVerConvertKernelEdidVer(SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i))<<(4*i-4));
             }
             LOGD("%s:init edid version: 0x%x\n", __FUNCTION__, EdidVersion);
             sprintf(tmp, "%x", EdidVersion);
@@ -3649,17 +3641,11 @@ int CTv::SetHdmiEdidVersion(tv_hdmi_port_id_t port, tv_hdmi_edid_version_t versi
         ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
         mpTvin->Tvin_StopDecoder();
 
-        int setVersion = version;
-        if (version == HDMI_EDID_VER_21) {
-            setVersion = HDMI_EDID_VER_20;
-        } else if (version == HDMI_EDID_VER_20) {
-            setVersion = 8;//set edid 2.0
-        }
-
         char tmp[32] = {0};
         int setValue = 0;
+        int setVersion = UiEdidVerConvertKernelEdidVer(version);
         for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
-            setValue |= (SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i)<<(4*i-4));
+            setValue |= (UiEdidVerConvertKernelEdidVer(SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i))<<(4*i-4));
         }
         setValue &=  (~(0xf << (4*port - 4)));
         setValue |=  (setVersion << (4*port - 4));
@@ -3731,9 +3717,9 @@ void CTv::SetHdmiEdidForUboot(void)
     memset(tmp, 0x0, sizeof(tmp));
     int EdidVersion = 0;
     for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
-        EdidVersion |= (SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i)<<(4*i-4));
-        sprintf(tmp, "%x", EdidVersion);
+        EdidVersion |= (UiEdidVerConvertKernelEdidVer(SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i))<<(4*i-4));
     }
+    sprintf(tmp, "%x", EdidVersion);
     setBootEnv(UBOOTENV_EDID_VERSION, tmp);
 }
 
@@ -4046,7 +4032,7 @@ void CTv::onVdinSignalChange()
             if (ret < 0) {
                 LOGD("%s: Get QMS Info error!\n", __FUNCTION__);
             } else if (TVIN_SIG_STATUS_STABLE == m_cur_sig_info.status) {
-                LOGD("%s: send QMS change event,qms_en:%d, qms_fr：%d, qms_base_fr: %d, fps: %d!\n",
+                LOGD("%s: send QMS change event,qms_en:%d, qms_fr:%d, qms_base_fr:%d, fps:%d!\n",
                     __FUNCTION__,qmsInfo.qms_en, qmsInfo.qms_fr, qmsInfo.qms_base_fr, m_cur_sig_info.fps);
                 TvEvent::QMSEvent ev;
                 ev.qms_en = (int)qmsInfo.qms_en;
