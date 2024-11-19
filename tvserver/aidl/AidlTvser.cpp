@@ -705,6 +705,7 @@ void AidlTvser::onBinderDied(void* cookie) {
 }
 
 void AidlTvser::handleClientDeath() {
+    AutoMutex _l(mLock);
     for (auto it = mClients.begin(); it != mClients.end();) {
         if (!AIBinder_isAlive(it->second->asBinder().get())) {
            LOGI("%s, client:%d dead", __FUNCTION__,(int)it->first);
