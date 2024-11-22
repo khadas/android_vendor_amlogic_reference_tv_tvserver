@@ -56,7 +56,7 @@
 #define HDMIN_BUFFER_SIZE_LIMIT_LOW (89)//buffer size for hdmin 1080P
 #define ATV_BUFFER_SIZE_LIMIT_2 (120)//buffer size for atv
 #define ATV_BUFFER_SIZE_LIMIT_1 (77)//buffer size for atv
-
+#define DI_BACKEND_KEEP_SIZE   (7*4)
 
 int CTvin::mSourceInputToPortMap[SOURCE_MAX];
 CTvin *CTvin::mInstance;
@@ -418,17 +418,19 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
     LOGD ( "VDIN_StartDec: index = [%d] port = [0x%x] format = [0x%x]\n",
         vdinParam->index, ( unsigned int ) vdinParam->port, ( unsigned int ) ( vdinParam->info.fmt ));
 
+#if RESMAN_SUPPORT_PREEMPT
     if (mSupportResman) {
-        if (!Resman_Request(RESMAN_APP_XDVB, RESMAN_ID_AMVIDEO, 2000, NULL)) {
+        if (!Resman_Request(RESMAN_APP_HDMI_IN, RESMAN_ID_AMVIDEO, 2000, NULL)) {
             return -1;
         }
-#if RESMAN_SUPPORT_PREEMPT
+
         char argsize[32] = {0};
         int vdin_mm_size = 0;
         bool isAtv = false;
         struct resman_para res_status;
         char value[PROPERTY_VALUE_MAX] = {0};
         int try_count = 0;
+        int is_di_backend = 0;
         memset(&res_status, 0, sizeof(res_status));
         res_status.k = RESMAN_ID_CODEC_MM;
         res_status.v.query.type = RESMAN_TYPE_CODEC_MM;
@@ -439,11 +441,14 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
         property_get("vendor.media.vdin.waitnumber", value, "100");
         try_count  = atoi(value);
 
-
         if (TVIN_PORT_CVBS0 <= m_tvin_param.port && m_tvin_param.port <= TVIN_PORT_CVBS7) {
             isAtv = true;
-            LOGE ("isatv true\n");
+            LOGE("isatv true\n");
         }
+        property_get("vendor.di_backend.enable", value, "0");
+        is_di_backend = atoi(value);
+        if (is_di_backend)
+            LOGE("di backend is enable\n");
 
         /*vdin*/
         if (Resman_Query((void *)&res_status) >= 0)
@@ -460,6 +465,8 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
             if (isAtv)
                 vdin_mm_size = vdin_mm_size > ATV_BUFFER_SIZE_LIMIT_1 ? ATV_BUFFER_SIZE_LIMIT_1 : vdin_mm_size;
         }
+        if (is_di_backend)
+            vdin_mm_size -= DI_BACKEND_KEEP_SIZE;//when di enable backend, switch atv channel, di doesn't release buffer.
         if (property_get("vendor.media.vdin.vdin_mm_size", value, NULL) > 0)
             vdin_mm_size = atoi(value);
         memcpy(res_status.v.query.name, "vdin", 4);
@@ -477,10 +484,11 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
             try_count --;
         }
         LOGI ( "avail 0x%x vdin_mm_size 0x%x\n",res_status.v.query.avail,vdin_mm_size);
-#endif
+
         if (!Resman_Request(RESMAN_APP_XDVB, RESMAN_ID_CODEC_MM, 10000, argsize)) {
             return -1;
         }
+#endif
     } else {
         if ( !isVideoInuse() ) {
             return -1;
@@ -2793,9 +2801,15 @@ bool CTvin::Resman_Request(int app_type, int res_type, int timeout,const char *a
 int CTvin::Resman_Query(void * res_status)
 {
     int ret;
+#if RESMAN_SUPPORT_PREEMPT
+    if (mResmanFd == -1)
+        mResmanFd = resman_init("tvserver", RESMAN_APP_HDMI_IN);
     if (mResmanFd == -1)
         return -1;
-#if RESMAN_SUPPORT_PREEMPT
+    if (!mOnPreemptRegistered) {
+        resman_register(mResmanFd, tvin_onResPreemptCallback, this);
+        mOnPreemptRegistered = true;
+    }
     ret = resman_query(mResmanFd, (struct resman_para *) res_status);
 #endif
     return ret;
@@ -3033,5 +3047,3 @@ int CTvin::VDIN2_GetVdinParam ( const struct tvin_parm_s *vdinParam )
 
     return rt;
 }
-
-
