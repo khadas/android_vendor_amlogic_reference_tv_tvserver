@@ -338,6 +338,9 @@ int CTvin::VDIN_OpenPort ( tvin_port_t port )
         return 1;
     }
 
+    //force stop dec before openport
+    VDIN_StopDec();
+
     struct tvin_parm_s vdinParam;
 
     if (mSupportResman && TVIN_PORT_CVBS0 <= port && port <= TVIN_PORT_CVBS7) {
