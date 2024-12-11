@@ -73,6 +73,8 @@ static const char *TV_DB_PATH = "/param/dtv.db";
 
 #define VRR_FUNC_CTRL_PATH    "/sys/class/hdmirx/hdmirx0/vrr_func_ctrl"
 #define DLG_FUNC_PATH         "/sys/class/display/cap"
+#define QMS_FUNC_CTRL_PATH    "/sys/class/hdmirx/hdmirx0/qms_func_ctrl"
+
 
 #define PROP_DLG_STATUS "persist.vendor.sys.display.dlg"
 #define DLG_MODE_OFF    "off"

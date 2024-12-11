@@ -1464,6 +1464,7 @@ int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLo
         }
     }
 
+    /* default edid2.1  include qms
     if (isLoadQMSEdid) {
         if (support21Edid) {
             strcat(fileSuffix_21, "_qms");
@@ -1471,6 +1472,7 @@ int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLo
             strcat(fileSuffix_20, "_qms");
         }
     }
+    */
 
     LOGD("%s: support21Edid[%d], 1.4 edid suffix:[%s], 2.0 edid suffix:[%s]， 2.1 edid suffix:[%s]\n",
         __FUNCTION__, support21Edid, fileSuffix_14, fileSuffix_20, fileSuffix_21);
