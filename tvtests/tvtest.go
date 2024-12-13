@@ -22,13 +22,13 @@ func tvtest_DefaultsFactory() (android.Module) {
         }
         p := &props{}
 
-        PlatformVndkVersion := ctx.DeviceConfig().PlatformVndkVersion()
-        IntPlatformVndkVersion,err := strconv.Atoi(PlatformVndkVersion)
+        PlatformSdkVersion := ctx.Config().PlatformSdkVersion().String()
+        IntPlatformVndkVersion,err := strconv.Atoi(PlatformSdkVersion)
         if err != nil {
-            fmt.Printf("%v fail to convert\n", err)
-        } else {
-            fmt.Printf("sdkVersion:%d\n", IntPlatformVndkVersion)
+            fmt.Printf("tvtest: Failed to convert sdkVersion: %v, using default version\n", err)
+            IntPlatformVndkVersion = 34
         }
+        fmt.Printf("tvtest: sdkVersion:%d\n", IntPlatformVndkVersion)
 
         if IntPlatformVndkVersion > 33 {
             p.Shared_libs = append(p.Shared_libs, "vendor.amlogic.hardware.tvserver-V1-ndk")
