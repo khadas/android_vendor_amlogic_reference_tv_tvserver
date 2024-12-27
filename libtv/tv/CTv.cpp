@@ -111,7 +111,20 @@ CTv::CTv():mTvDmx(0), mTvDmx1(1), mTvDmx2(2)
         tv_config_load (TV_CONFIG_FILE_PATH_0);
         tv_scan_config_load(TV_SCAN_CONFIG_FILE_PATH_0);
     }*/
-    tv_config_load (TV_CONFIG_FILE_PATH_1);
+
+    module_sum_load(TV_MODEL_SUM_FILE_PATH);
+    char modelName[32] = {0};
+    getProperty( "vendor.tv.model_name", modelName);
+    LOGD("modelName:[%s]\n", modelName);
+    const char *tv_config_path = module_sum_get_str(modelName, TVCONFIG_PATH, TV_CONFIG_FILE_PATH_1);
+    LOGD("tv_config_path:[%s]\n", tv_config_path);
+    if (isFileExist(tv_config_path)) {
+        tv_config_load (tv_config_path);
+    } else {
+        LOGD("use default tv config!\n");
+        tv_config_load (TV_CONFIG_FILE_PATH_1);
+    }
+
     tv_scan_config_load(TV_SCAN_CONFIG_FILE_PATH_1);
     mFrontDev = CFrontEnd::getInstance();
     mpTvin = CTvin::getInstance();
@@ -183,6 +196,7 @@ CTv::~CTv()
 {
     mpObserver = NULL;
     CTvDatabase::deleteTvDb();
+    module_sum_unload();
     tv_config_unload();
     tv_scan_config_unload();
     mAv.Close();

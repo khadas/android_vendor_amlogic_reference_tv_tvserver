@@ -40,7 +40,6 @@ int tv_config_unload()
     return 0;
 }
 
-
 int config_set_str(const char *section, const char *key, const char *value)
 {
     return pIniFile->SetString(section, key, value);
@@ -71,5 +70,31 @@ int config_set_float(const char *section, const char *key, const int value)
 {
     pIniFile->SetFloat(section, key, value);
     return 0;
+}
+
+/*===================================== laod module_sum.jni =======================*/
+static char mpModelFilePath[256] = {0};
+static CIniFile *pModelFile = NULL;
+int module_sum_load(const char *file_name)
+{
+    if (pModelFile != NULL)
+        delete pModelFile;
+
+    pModelFile = new CIniFile();
+    pModelFile->LoadFromFile(file_name);
+    strncpy(mpModelFilePath, file_name, sizeof(mpModelFilePath)-1);
+    return 0;
+}
+
+int module_sum_unload()
+{
+    if (pModelFile != NULL)
+        delete pModelFile;
+    return 0;
+}
+
+const char *module_sum_get_str(const char *section, const char *key, const char *def_value)
+{
+    return pModelFile->GetString(section, key, def_value);
 }
 

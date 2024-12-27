@@ -125,6 +125,9 @@
 #define FRONTEND_TS_SOURCE                      "frontend.ts.source"
 #define FRONTEND_DTV_DEVICE                     "frontend.dtv.device"
 
+//for model_sum.jni
+#define TVCONFIG_PATH                         "TVCONFIG_PATH"
+
 extern int tv_config_load(const char *file_name);
 extern int tv_config_unload();
 extern int tv_config_save();
@@ -136,5 +139,11 @@ extern int config_get_int(const char *section, const char *key, const int def_va
 extern int config_set_int(const char *section, const char *key, const int value);
 extern float config_get_float(const char *section, const char *key, const float def_value);
 extern int config_set_float(const char *section, const char *key, const int value);
+
+
+extern int module_sum_load(const char *file_name);
+extern int module_sum_unload();
+extern const char *module_sum_get_str(const char *section, const char *key, const char *def_value);
+
 
 #endif //__TVCONFIG_API_H__

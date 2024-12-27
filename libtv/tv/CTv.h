@@ -53,6 +53,7 @@ using namespace android;
 
 static const char *TV_CONFIG_FILE_PATH_0 = "odm/etc/tvconfig/tvconfig.conf";
 static const char *TV_CONFIG_FILE_PATH_1 = "/mnt/vendor/odm_ext/etc/tvconfig/tvconfig.conf";
+static const char *TV_MODEL_SUM_FILE_PATH = "/mnt/vendor/odm_ext/etc/tvconfig/model/model_sum.ini";
 
 #if ANDROID_PLATFORM_SDK_VERSION >= 28
 static const char *TV_DB_PATH = "/mnt/vendor/param/dtv.db";
