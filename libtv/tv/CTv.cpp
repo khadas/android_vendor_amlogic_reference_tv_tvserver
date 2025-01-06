@@ -1854,6 +1854,9 @@ int CTv::getVrrMode (void)
         memset(&vrrParm, 0, sizeof(vdin_vrr_freesync_param_t));
         mpTvin->VDIN_GetVrrFreesyncParm(&vrrParm);
         tmp = (int)vrrParm.cur_vrr_status;
+        if (tmp == 6) {//6 is VDIN_VRR_LATENCY.it is game not means vrr
+            tmp = 0;
+        }
     } else {
         LOGD("%s: signal don't stable!\n", __FUNCTION__);
     }
@@ -3849,7 +3852,7 @@ int CTv::KillMediaServerClient()
 int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
 {
     int ret = -1;
-    bool automonitor = false;
+    //bool automonitor = false;
     mAllmInfo = false;
 
     tvin_latency_t allmInfo;
@@ -3876,12 +3879,12 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
             } else {//Graphics/photo/cinema
                 LOGD("%s:vesa fmt, autoswitch to monitor mode!\n", __FUNCTION__);
                 NewPictureMode = VPP_PICTURE_MODE_MONITOR;
-                automonitor = true;
+                //automonitor = true;
             }
         } else if (mDviModeCfg && m_cur_sig_info.is_dvi) {//dvi
             LOGD("%s: DVI fmt, autoswitch to monitor mode!\n", __FUNCTION__);
             NewPictureMode = VPP_PICTURE_MODE_MONITOR;
-            automonitor = true;
+            //automonitor = true;
         } else {
             if (mAllmModeCfg || mItcontentModeCfg || mDviModeCfg) {
                 LOGD("%s: signal don't match any auto switch condition!\n", __FUNCTION__);
@@ -3893,7 +3896,7 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
                     //NewPictureMode = VPP_PICTURE_MODE_MAX;
                     //if want automatic change to standard mode ,use this
                     NewPictureMode = tvGetLastPQMode();
-                    automonitor = true;
+                    //automonitor = true;
                     LOGD("%s: last PQ mode :[%d]\n", __FUNCTION__,NewPictureMode);
                 } else {
                     NewPictureMode = VPP_PICTURE_MODE_MAX;
@@ -3905,7 +3908,7 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
         }
 
         //when VRR switch is open,can't allow auto set monitor mode
-        if (TV_GetVRREnable()) {
+        /*if (TV_GetVRREnable()) {
             if ( automonitor ) {
                 LOGD("%s, VRR switch opened, can't auto set  mode!\n", __FUNCTION__);
                 return 0;
@@ -3918,6 +3921,10 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
             }
         } else if (getVrrMode() != 0) {
              LOGD("%s, auto vrr, notify PQ game!\n", __FUNCTION__);
+            NewPictureMode = VPP_PICTURE_MODE_GAME;
+        }*/
+        if (TV_GetVRREnable() && getVrrMode() != 0) {
+            LOGD("%s, auto vrr, notify PQ game!\n", __FUNCTION__);
             NewPictureMode = VPP_PICTURE_MODE_GAME;
         }
 
