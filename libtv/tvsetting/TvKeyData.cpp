@@ -1499,13 +1499,7 @@ int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLo
                         sprintf(edid20FilePath, "%s/port%d_20%s.bin", edidDirPath, portId, fileSuffix_20);
                     }
                 } else {
-                    if (support21Edid) {
-                        if (isLoadDLGEdid) {
-                            sprintf(edid21FilePath, "%s/port%d%s.bin", edidDirPath, portId, fileSuffix_21);
-                        } else {
-                            sprintf(edid21FilePath, "%s/port%d_21%s.bin", edidDirPath, portId, fileSuffix_21);
-                        }
-                    }
+                    sprintf(edid21FilePath, "%s/port%d_21%s.bin", edidDirPath, portId, fileSuffix_21);
                 }
             }
         } else {
