@@ -3474,14 +3474,21 @@ int CTv::TV_SetQMSEnable (int enable) {
     int ret = -1;
 
     SSMSaveQMSEnable(enable);
-    mpTvin->Tvin_StopDecoder();
     tvWriteSysfs(QMS_FUNC_CTRL_PATH, enable );
-    if (mIsLoadEdidWithPort) {
-        for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
-            mHDMIRxManager.HdmiRxEdidUpdateWithPort(i);
-        }
+
+    if (enable) {
+        int amdvEnableState = GetAmdvEnable();
+        int dlgEmableState = Tv_GetDLGEnable();
+        ret = LoadEdidData(1,amdvEnableState,dlgEmableState);
     } else {
-        mHDMIRxManager.HdmiRxEdidUpdate();
+        mpTvin->Tvin_StopDecoder();
+        if (mIsLoadEdidWithPort) {
+            for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
+                mHDMIRxManager.HdmiRxEdidUpdateWithPort(i);
+            }
+        } else {
+            mHDMIRxManager.HdmiRxEdidUpdate();
+        }
     }
 
     LOGD("%s: Set QMS success!\n", __FUNCTION__);
