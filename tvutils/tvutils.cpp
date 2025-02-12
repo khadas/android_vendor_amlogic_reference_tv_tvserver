@@ -44,7 +44,10 @@
 
 #include <iostream>
 #include <dirent.h>
-
+#ifdef SYSTEMCONTROL_AIDL
+#include "DroidPqAidlClient.h"
+using aidl::vendor::amlogic::hardware::pqserver::SourceInputParams;
+#endif
 using namespace android;
 
 //static pthread_mutex_t file_attr_control_flag_mutex = PTHREAD_MUTEX_INITIALIZER;
@@ -57,6 +60,7 @@ static unsigned int user_pet_terminal = 1;
 
 static Mutex amLock;
 static sp<SystemControlClient> sysctrlClient = nullptr;
+
 
 SysClientcallback *SysClientcallback::mInstance;
 SysClientcallback *SysClientcallback::getInstance()
@@ -96,6 +100,20 @@ static const sp<SystemControlClient> &getSystemControlService()
 
     return sysctrlClient;
 }
+
+#ifdef SYSTEMCONTROL_AIDL
+static std::shared_ptr<DroidPqAidlClient> pqctrlClient = nullptr;
+static const std::shared_ptr<DroidPqAidlClient> &getPQControlService()
+{
+    Mutex::Autolock _l(amLock);
+    if (!pqctrlClient) {
+        pqctrlClient = std::make_shared<DroidPqAidlClient>();
+    }
+    ALOGE_IF(!pqctrlClient, "no PQ Control Service!?");
+
+    return pqctrlClient;
+}
+#endif
 
 int getBootEnv(const char *key, char *value, const char *def_val)
 {
@@ -270,10 +288,14 @@ int tvWriteDisplayMode(const char *mode)
 //Add for PQ
 int tvLoadPQSettings(source_input_param_t source_input_param)
 {
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         sws->loadPQSettings(source_input_param);
     }
+#else
+    LOGD("%s: pqserver abandoned", __FUNCTION__);
+#endif
     return 0;
 }
 
@@ -320,56 +342,85 @@ int tvGetActualSize(int id)
 
 int tvSetPQMode ( vpp_picture_mode_t mode, int is_save, int is_autoswitch)
 {
-    const sp<SystemControlClient> &sws = getSystemControlService();
 
+#ifndef SYSTEMCONTROL_AIDL
+    const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         sws->setPQmode((int)mode, is_save, is_autoswitch);
     }
-
+#else
+    pqctrlClient = getPQControlService();
+    if (pqctrlClient) {
+        pqctrlClient->setPictureMode((int)mode, is_save, is_autoswitch);
+    }
+#endif
     return 0;
 }
 
 vpp_picture_mode_t tvGetPQMode ( void )
 {
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         return (vpp_picture_mode_t)sws->getPQmode();
     }
-
+#else
+    pqctrlClient = getPQControlService();
+    if (pqctrlClient) {
+        return (vpp_picture_mode_t)pqctrlClient->getPictureMode();
+    }
+#endif
     return VPP_PICTURE_MODE_MAX;
 }
 
 int tvSavePQMode ( vpp_picture_mode_t mode )
 {
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
 
     if (sws != nullptr) {
         return sws->savePQmode(mode);
     }
-
+#endif
+    LOGD("%s: pqserver abandoned", __FUNCTION__);
     return -1;
 }
 
 vpp_picture_mode_t tvGetLastPQMode ( void )
 {
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         return (vpp_picture_mode_t)sws->getLastPQmode();
     }
-
+#endif
+    LOGD("%s: pqserver abandoned", __FUNCTION__);
     return VPP_PICTURE_MODE_MAX;
 }
 
-int tvSetCurrentSourceInfo(tv_source_input_t tv_source_input, tvin_sig_fmt_t sig_fmt, tvin_trans_fmt_t trans_fmt)
+int tvSetCurrentSourceInfo(tv_source_input_t tv_source_input, tvin_sig_fmt_t sig_fmt, tvin_trans_fmt_t trans_fmt, int32_t hdr_info)
 {
     int s32Ret;
     LOGD("%s: Start LoadPQ SwitchSourceTime = %f", __FUNCTION__, getUptimeSeconds());
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         s32Ret = sws->setCurrentSourceInfo((int)tv_source_input, (int)sig_fmt, (int)trans_fmt);
         LOGD("%s: End LoadPQ SwitchSourceTime = %f", __FUNCTION__, getUptimeSeconds());
         return s32Ret;
     }
+#else
+    pqctrlClient = getPQControlService();
+    if (pqctrlClient) {
+        SourceInputParams Params;
+        Params.input_src = tv_source_input;
+        Params.sig_fmt = sig_fmt;
+        Params.trans_fmt = trans_fmt;
+        s32Ret = pqctrlClient->setCurrentSourceInfo(Params, hdr_info);
+        LOGD("%s: End LoadPQ SwitchSourceTime = %f", __FUNCTION__, getUptimeSeconds());
+        return s32Ret;
+    }
+#endif
     return -1;
 }
 
@@ -385,33 +436,42 @@ int tvSetCVD2Values()
 int tvSetCurrentHdrInfo(int hdr_info)
 {
     int s32Ret;
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         s32Ret = sws->setCurrentHdrInfo(hdr_info);
         return s32Ret;
     }
+#endif
+    LOGD("%s: pqserver framework needn't set", __FUNCTION__);
     return -1;
 }
 
 int tvSetCurrentAspectRatioInfo(int AspectRatioInfo)
 {
     int s32Ret = -1;
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         s32Ret = sws->setCurrentAspectRatioInfo(AspectRatioInfo);
         return s32Ret;
     }
+#endif
+    LOGD("%s: pqserver abandoned", __FUNCTION__);
     return -1;
 }
 
 int setVideoColor(int color)
 {
     int s32Ret = -1;
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         s32Ret = sws->setVideoScreenColor(color);
         return s32Ret;
     }
+#endif
+    LOGD("%s: pqserver abandoned", __FUNCTION__);
     return -1;
 }
 
@@ -440,22 +500,38 @@ int getScreenStaticFrameEnable()
 int tvSetDisplaymode(int source_input, int mode, int isSave)
 {
     int s32Ret = -1;
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         s32Ret = sws->setDisplayMode(source_input, mode, isSave);
         return s32Ret;
     }
+#else
+    pqctrlClient = getPQControlService();
+    if (pqctrlClient) {
+        s32Ret = pqctrlClient->setDisplayMode(mode, isSave);
+        return s32Ret;
+    }
+#endif
     return -1;
 }
 
 int tvGetDisplaymode(int source_input)
 {
     int s32Ret = -1;
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         s32Ret = sws->getDisplayMode(source_input);
         return s32Ret;
     }
+#else
+    pqctrlClient = getPQControlService();
+    if (pqctrlClient) {
+        s32Ret = pqctrlClient->getDisplayMode();
+        return s32Ret;
+    }
+#endif
     return -1;
 }
 
@@ -484,12 +560,21 @@ int tvGetDLGEnable()
 int tvsetFilmMakerFlag(int enable)
 {
     int s32Ret = -1;
+#ifndef SYSTEMCONTROL_AIDL
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
         s32Ret = sws->setFilmMakerFlag(enable);
-        return s32Ret;
+
     }
-    return -1;
+#else
+    pqctrlClient = getPQControlService();
+    if (pqctrlClient) {
+        s32Ret = pqctrlClient->setFilmMakerFlag(enable);
+    }
+#endif
+    LOGD("%s: enable:%d, ret:%d", __FUNCTION__,
+        enable, s32Ret);
+    return s32Ret;
 }
 
 //PQ end
@@ -1482,3 +1567,18 @@ bool getDlgControl()
     return false;
 }
 
+int setAutoPcGameState(bool auto_pc, bool auto_game)
+{
+    int s32Ret = -1;
+#ifndef SYSTEMCONTROL_AIDL
+    LOGD("%s: only pqserver need", __FUNCTION__);
+#else
+    pqctrlClient = getPQControlService();
+    if (pqctrlClient) {
+        s32Ret = pqctrlClient->setAutoPcGameState(auto_pc, auto_game);
+        LOGD("%s: auto_pc:%d, auto_game:%d, ret:%d", __FUNCTION__,
+            auto_pc, auto_game, s32Ret);
+    }
+#endif
+    return s32Ret;
+}

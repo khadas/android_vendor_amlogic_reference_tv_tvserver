@@ -99,6 +99,7 @@ include_dirs: [
         "libamdvr",
         "libvideotunnel",
         "libdroidaudioclient",
+        "libdroidpqclient",
     ],
     cflags: [
         "-DSUPPORT_ADTV",

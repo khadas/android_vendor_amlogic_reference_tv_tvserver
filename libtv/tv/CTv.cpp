@@ -2168,7 +2168,7 @@ int CTv::StopTvLock ( void )
         m_last_source_input = SOURCE_INVALID;
         m_source_input = SOURCE_INVALID;
         m_source_input_virtual = SOURCE_INVALID;
-        int ret = tvSetCurrentSourceInfo(SOURCE_MPEG, TVIN_SIG_FMT_NULL, TVIN_TFMT_2D);
+        int ret = tvSetCurrentSourceInfo(SOURCE_MPEG, TVIN_SIG_FMT_NULL, TVIN_TFMT_2D, 0);
         InitCurrentSignalInfo();
         if (ret < 0) {
             LOGE("%s Set CurrentSourceInfo error!\n", __FUNCTION__);
@@ -2361,7 +2361,7 @@ int CTv::SetSourceSwitchInputLocked(tv_source_input_t virtual_input, tv_source_i
         //double confirm we set the main volume lut buffer to mpeg
         //mpTvin->setMpeg2Vdin(1);
         //mAv.setLookupPtsForDtmb(1);
-        int ret = tvSetCurrentSourceInfo(m_source_input, TVIN_SIG_FMT_NULL, TVIN_TFMT_2D);
+        int ret = tvSetCurrentSourceInfo(m_source_input, TVIN_SIG_FMT_NULL, TVIN_TFMT_2D, 0);
         if (ret < 0) {
             LOGE("%s Set CurrentSourceInfo error!\n", __FUNCTION__);
         }
@@ -2453,7 +2453,7 @@ void CTv::onSigToStable()
         tvSetCurrentAspectRatioInfo(m_cur_sig_info.aspect_ratio);
     }
 
-    int ret = tvSetCurrentSourceInfo(m_source_input, m_cur_sig_info.fmt, m_cur_sig_info.trans_fmt);
+    int ret = tvSetCurrentSourceInfo(m_source_input, m_cur_sig_info.fmt, m_cur_sig_info.trans_fmt,m_cur_sig_info.hdr_info);
     if (ret < 0) {
         LOGE("%s Set CurrentSourceInfo error!\n", __FUNCTION__);
     }
@@ -3211,6 +3211,16 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
     LOGD("%s: game mode: %d, pc mode: %d, autoSwitchFlag: %d\n", __FUNCTION__, gameStatus, pcStatus, autoSwitchFlag);
 
     int ret = -1;
+#ifdef SYSTEMCONTROL_AIDL
+    /*
+    vpp_picture_mode_t current_mode = tvGetPQMode();
+    if ((current_mode != VPP_PICTURE_MODE_GAME  && current_mode != VPP_PICTURE_MODE_MONITOR) &&
+        (!gameStatus && !pcStatus)) {
+        LOGD("%s: current_mode:%d, needn't set vdin\n", __FUNCTION__, (int)current_mode);
+        return 0;
+    }
+    */
+#endif
     if (pcStatus == MODE_ON) {
         CVpp::getInstance()->enableMonitorMode(true);
         mpTvin->VDIN_SetMonitorMode(MODE_ON);
@@ -3911,30 +3921,26 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
             }
         }
 
-        //when VRR switch is open,can't allow auto set monitor mode
-        /*if (TV_GetVRREnable()) {
-            if ( automonitor ) {
-                LOGD("%s, VRR switch opened, can't auto set  mode!\n", __FUNCTION__);
-                return 0;
-            } else if ( (NewPictureMode == VPP_PICTURE_MODE_GAME) && (tvGetPQMode() == VPP_PICTURE_MODE_GAME) ) {
-                mAllmInfo = false;
-                LOGD("%s, already is game needn't set game!\n", __FUNCTION__);
-                return 0;
-            } else {
-                LOGD("%s, non auto monitor!\n", __FUNCTION__);
-            }
-        } else if (getVrrMode() != 0) {
-             LOGD("%s, auto vrr, notify PQ game!\n", __FUNCTION__);
-            NewPictureMode = VPP_PICTURE_MODE_GAME;
-        }*/
         if (TV_GetVRREnable() && getVrrMode() != 0) {
             LOGD("%s, auto vrr, notify PQ game!\n", __FUNCTION__);
             NewPictureMode = VPP_PICTURE_MODE_GAME;
         }
 
         if (NewPictureMode != VPP_PICTURE_MODE_MAX) {
+#ifndef SYSTEMCONTROL_AIDL
             ret = CVpp::getInstance()->SetPQMode(NewPictureMode, m_source_input, m_cur_sig_info.fmt,
                                                  m_cur_sig_info.trans_fmt, INDEX_2D, 1, switchType);
+#else
+            int pc_status = 0;
+            int game_status = 0;
+            if (NewPictureMode == VPP_PICTURE_MODE_GAME) {
+                game_status = 1;
+            } else if (NewPictureMode == VPP_PICTURE_MODE_MONITOR) {
+                pc_status = 1;
+            }
+            setAutoPcGameState(pc_status, game_status);
+            //Tv_SetVdinForPQ(pc_status, game_status, PQ_MODE_SWITCH_TYPE_AUTO);
+#endif
             //set audio pqmode for game && reset for other pqmode
             if (NewPictureMode == VPP_PICTURE_MODE_GAME) {
                 tvsetAudioParam(31,1,0,0);

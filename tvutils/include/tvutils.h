@@ -24,6 +24,7 @@
 
 #ifdef SYSTEMCONTROL_AIDL
 #include <SystemControlClient.h>
+#
 #else
 #include <systemcontrol/SystemControlClient.h>
 #endif
@@ -94,6 +95,7 @@ private:
     sp<SysCtrlListener> mListener;
 };
 
+
 void setProperty(const char *key, const char *value);
 bool getProperty(const char *key, char *value);
 int getPropertyInt(const char *key, int def);
@@ -113,6 +115,7 @@ int isSysfsExist(const char *path);
 int getKernelMajorVersion(void);
 int getKernelMinorVersion(void);
 bool hasFileWithSubstring(const std::string& directory, const std::string& substring);
+int setAutoPcGameState(bool auto_pc, bool auto_game);
 
 
 //add for PQ
@@ -125,7 +128,8 @@ int tvSetPQMode ( vpp_picture_mode_t mode, int is_save, int is_autoswitch);
 vpp_picture_mode_t tvGetPQMode ( void );
 int tvSavePQMode ( vpp_picture_mode_t mode);
 vpp_picture_mode_t tvGetLastPQMode ( void );
-int tvSetCurrentSourceInfo(tv_source_input_t tv_source_input, tvin_sig_fmt_t sig_fmt, tvin_trans_fmt_t trans_fmt);
+int tvSetCurrentSourceInfo(tv_source_input_t tv_source_input, tvin_sig_fmt_t sig_fmt, tvin_trans_fmt_t trans_fmt, int hdr_info);
+
 int tvSetCVD2Values();
 int tvSetCurrentHdrInfo(int hdr_info);
 int tvSetCurrentAspectRatioInfo(int AspectRatioInfo);

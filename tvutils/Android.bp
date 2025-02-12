@@ -57,6 +57,9 @@ cc_library_static {
         "liblog",
         "libbinder",
         "libsqlite",
+        "libbinder_ndk",
+        "libdroidpqclient",
+        "vendor.amlogic.hardware.pqserver-V1-ndk",
     ],
 
     static_libs: ["libjsoncpp"],
