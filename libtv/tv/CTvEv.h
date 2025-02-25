@@ -347,11 +347,13 @@ namespace  TvEvent {
             qms_en = 0;
             qms_fps = 0;
             qms_base_fps= 0;
+            qms_plus = 0;
         }
         ~QMSEvent() {}
         int qms_en;
         int qms_fps;
         int qms_base_fps;
+        int qms_plus;
     };
 };
 #endif

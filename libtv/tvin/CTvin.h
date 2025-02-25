@@ -504,7 +504,7 @@ typedef enum tvin_sig_change_flag_e {
      TVIN_SIG_CHG_DV_ALLM   = 0x100,/*allm info*/
      TVIN_SIG_CHG_AFD       = 0x200,/*aspect ratio*/
      TVIN_SIG_CHG_VRR       = 0x1000, /*gaming-vrr*/
-     TVIN_SIG_CHG_QMS        = 0x2000, /* qms-vrr */
+     TVIN_SIG_CHG_QMS       = 0x2000, /* qms-vrr */
      TVIN_SIG_CHG_STS       = 0x80000000, /*sm state change*/
 } tvin_sig_change_flag_t;
 
@@ -535,6 +535,7 @@ typedef struct vdin_qms_param_s {
     unsigned char qms_en;
     unsigned int qms_fr;//fps
     unsigned char qms_base_fr;//base fps
+    unsigned char qms_plus_en;
 } vdin_qms_param_t;
 // ***************************************************************************
 // *** IOCTL command definition **********************************************

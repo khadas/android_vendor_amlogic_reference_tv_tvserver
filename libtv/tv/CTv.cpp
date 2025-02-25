@@ -2104,6 +2104,7 @@ int CTv::StartTvLock ()
     mBlockStatusChanged = true;
     mNoneStaticChange = false;
     mCurrentProgramIsScambled = false;
+    mGameStatus = MODE_OFF;
     LOGD("StartTvLock end");
     return 0;
 }
@@ -2187,6 +2188,7 @@ int CTv::StopTvLock ( void )
         mChannelBlockState = BLOCK_STATE_NONE;
         mChannelLastBlockState = BLOCK_STATE_NONE;
         mBlockStatusChanged = false;
+        mGameStatus = MODE_OFF;
         mpTvin->Resman_Release();
         LOGD("%s StopTvLock End SwitchSourceTime Time = %fs\n", __FUNCTION__,getUptimeSeconds());
         return 0;
@@ -3212,6 +3214,7 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
     LOGD("%s: game mode: %d, pc mode: %d, autoSwitchFlag: %d\n", __FUNCTION__, gameStatus, pcStatus, autoSwitchFlag);
 
     int ret = -1;
+
 #ifdef SYSTEMCONTROL_AIDL
     /*
     vpp_picture_mode_t current_mode = tvGetPQMode();
@@ -3222,6 +3225,8 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
     }
     */
 #endif
+
+    bool gameChange = false;
     if (pcStatus == MODE_ON) {
         CVpp::getInstance()->enableMonitorMode(true);
         mpTvin->VDIN_SetMonitorMode(MODE_ON);
@@ -3233,6 +3238,8 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
     }
 
     if (gameStatus != MODE_STABLE) {
+        if (mGameStatus != gameStatus) gameChange = true;
+        mGameStatus = gameStatus;
         ret = mpTvin->VDIN_SetGameMode((pq_status_update_e)gameStatus);
     }
 
@@ -3244,10 +3251,12 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
         } else {
             MnoNeedAutoSwitchToMonitorMode = false;
         }
-        ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
-        mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
-        if (mpTvin->Tvin_StopDecoder() < 0) {
-        LOGW ( "%s,stop decoder failed.", __FUNCTION__);
+        if (!gameChange) {
+            ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+            mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
+            if (mpTvin->Tvin_StopDecoder() < 0) {
+            LOGW ( "%s,stop decoder failed.", __FUNCTION__);
+            }
         }
     }
 
@@ -3461,8 +3470,8 @@ void CTv::sendQmsEvent(void)
     if (ret < 0) {
         LOGD("%s: Get QMS Info error!\n", __FUNCTION__);
     } else {
-        if ((int)qmsInfo.qms_en == 0) {
-            LOGD("%s: non-qms signal,return!\n", __FUNCTION__);
+        if (((int)qmsInfo.qms_en == 0) && ((int)qmsInfo.qms_plus_en == 0)) {
+            LOGD("%s: non-qms/qms+ signal,return!\n", __FUNCTION__);
             return;
         }
         LOGD("%s: send QMS change event, new fps：%d!\n", __FUNCTION__, qmsInfo.qms_fr);
@@ -3470,6 +3479,7 @@ void CTv::sendQmsEvent(void)
         ev.qms_en = (int)qmsInfo.qms_en;
         ev.qms_fps = (int)qmsInfo.qms_fr;
         ev.qms_base_fps = (int)qmsInfo.qms_base_fr;
+        ev.qms_plus = (int)qmsInfo.qms_plus_en;
         sendTvEvent ( ev );
     }
 }
@@ -3923,7 +3933,7 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
         }
 
         if (TV_GetVRREnable() && getVrrMode() != 0) {
-            LOGD("%s, auto vrr, notify PQ game!\n", __FUNCTION__);
+            LOGD("%s, change to PQ game!\n", __FUNCTION__);
             NewPictureMode = VPP_PICTURE_MODE_GAME;
         }
 
@@ -4069,19 +4079,21 @@ void CTv::onVdinSignalChange()
             setPictureModeBySignal(PQ_MODE_SWITCH_TYPE_AUTO);
             break;
         case TVIN_SIG_CHG_QMS: {
-            LOGD("%s: QMS change!\n", __FUNCTION__);
+            LOGD("%s: QMS/QMS+ change!\n", __FUNCTION__);
             vdin_qms_param_t qmsInfo;
             memset(&qmsInfo, 0, sizeof(vdin_qms_param_t));
             int ret = mpTvin->VDIN_GetQmsParm(&qmsInfo);
             if (ret < 0) {
                 LOGD("%s: Get QMS Info error!\n", __FUNCTION__);
             } else if (TVIN_SIG_STATUS_STABLE == m_cur_sig_info.status) {
-                LOGD("%s: send QMS change event,qms_en:%d, qms_fr:%d, qms_base_fr:%d, fps:%d!\n",
-                    __FUNCTION__,qmsInfo.qms_en, qmsInfo.qms_fr, qmsInfo.qms_base_fr, m_cur_sig_info.fps);
+                LOGD("%s: send QMS/QMS+ change event,qms_plus:%d, qms_en:%d, qms_fr:%d, qms_base_fr:%d, fps:%d!\n",
+                    __FUNCTION__, qmsInfo.qms_plus_en, qmsInfo.qms_en, qmsInfo.qms_fr, qmsInfo.qms_base_fr, m_cur_sig_info.fps);
+
                 TvEvent::QMSEvent ev;
                 ev.qms_en = (int)qmsInfo.qms_en;
                 ev.qms_fps = (int)qmsInfo.qms_fr;
                 ev.qms_base_fps = qmsInfo.qms_en ? (int)qmsInfo.qms_base_fr:(int)(m_cur_sig_info.fps * 1000);
+                ev.qms_plus = (int)qmsInfo.qms_plus_en;
                 sendTvEvent ( ev );
             } else {
                 LOGD("%s: invalid qms event!\n", __FUNCTION__);

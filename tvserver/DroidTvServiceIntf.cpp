@@ -538,10 +538,11 @@ void DroidTvServiceIntf::onTvEvent(const CTvEv &ev)
          TvEvent::QMSEvent *pEv = (TvEvent::QMSEvent *)(&ev);
          TvHidlParcel hidlParcel;
          hidlParcel.msgType = QMS_EVENT_CALLBACK;
-         hidlParcel.bodyInt.resize(3);
+         hidlParcel.bodyInt.resize(4);
          hidlParcel.bodyInt[0] = pEv->qms_en;
          hidlParcel.bodyInt[1] = pEv->qms_fps;
          hidlParcel.bodyInt[2] = pEv->qms_base_fps;
+         hidlParcel.bodyInt[3] = pEv->qms_plus;
          mNotifyListener->onEvent(hidlParcel);
          break;
     }
