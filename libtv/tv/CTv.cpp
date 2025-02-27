@@ -2623,6 +2623,7 @@ void CTv::isVideoFrameAvailable(unsigned int u32NewFrameCount)
         } else {
             //normal, clear with black/blue and then will be flush by video data
             ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_DISABLE);
+            mAv.SetVideoLayerStatus(ENABLE_VIDEO_LAYER);
         }
     }
 }
@@ -3226,7 +3227,20 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
     */
 #endif
 
-    bool gameChange = false;
+    int needMute = 0;
+    char value[PROPERTY_VALUE_MAX];
+    if (property_get("vendor.tv.black_time", value, NULL) > 0) {
+        needMute = atoi(value);
+    }
+    if (needMute && autoSwitchFlag != PQ_MODE_SWITCH_TYPE_INIT) {
+        mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
+        CMessage msg;
+        msg.mDelayMs = needMute;
+        msg.mType = CTvMsgQueue::TV_MSG_ENABLE_VIDEO_LATER;
+        msg.mpPara[0] = 0;
+        mTvMsgQueue->sendMsg ( msg );
+    }
+
     if (pcStatus == MODE_ON) {
         CVpp::getInstance()->enableMonitorMode(true);
         mpTvin->VDIN_SetMonitorMode(MODE_ON);
@@ -3238,26 +3252,18 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
     }
 
     if (gameStatus != MODE_STABLE) {
-        if (mGameStatus != gameStatus) gameChange = true;
         mGameStatus = gameStatus;
         ret = mpTvin->VDIN_SetGameMode((pq_status_update_e)gameStatus);
     }
 
     if (autoSwitchFlag == PQ_MODE_SWITCH_TYPE_INIT) {
-        MnoNeedAutoSwitchToMonitorMode = false;
-    } else {
-        if (autoSwitchFlag == PQ_MODE_SWITCH_TYPE_MANUAL) {
-            MnoNeedAutoSwitchToMonitorMode = true;
-        } else {
-            MnoNeedAutoSwitchToMonitorMode = false;
-        }
-        if (!gameChange) {
-            ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
-            mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
-            if (mpTvin->Tvin_StopDecoder() < 0) {
-            LOGW ( "%s,stop decoder failed.", __FUNCTION__);
-            }
-        }
+         MnoNeedAutoSwitchToMonitorMode = false;
+     } else {
+         if (autoSwitchFlag == PQ_MODE_SWITCH_TYPE_MANUAL) {
+             MnoNeedAutoSwitchToMonitorMode = true;
+         } else {
+             MnoNeedAutoSwitchToMonitorMode = false;
+         }
     }
 
     return ret;

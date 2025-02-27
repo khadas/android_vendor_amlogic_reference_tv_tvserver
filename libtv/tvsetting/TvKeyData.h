@@ -21,6 +21,7 @@
 
 #define CS_KEY_EDID_HDCP_DEV_PATH                   "/sys/class/hdmirx/hdmirx0/edid"
 
+#define TV_CONFIG_HDMI_CHANGE_MODE_BLACK_TIME       "hdmi.change.mode.black.time"
 #define TV_CONFIG_LOAD_EDID_WITH_PORT_EN            "hdmi.edid.load.with.port.en"
 #define TV_CONFIG_EDID14_FILE_PATH                  "/mnt/vendor/odm_ext/etc/tvconfig/hdmi/port_14.bin"
 #define TV_CONFIG_EDID20_FILE_PATH                  "/mnt/vendor/odm_ext/etc/tvconfig/hdmi/port_20.bin"
