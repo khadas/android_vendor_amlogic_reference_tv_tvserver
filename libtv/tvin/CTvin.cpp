@@ -52,6 +52,7 @@
 #define CVBS_V_ACTIVE   (480)
 #define CODEC_MM_CMA_4K (300)//codecmm support 4k
 #define CODEC_MM_CMA_LOW (160)
+#define CODEC_MM_CMA_LOW_ONE_INSTANCE (120) // support only one instance
 #define HDMIN_BUFFER_SIZE_LIMIT (290)//buffer size for hdmin 4k
 #define HDMIN_BUFFER_SIZE_LIMIT_LOW (89)//buffer size for hdmin 1080P
 #define ATV_BUFFER_SIZE_LIMIT_2 (120)//buffer size for atv
@@ -430,6 +431,8 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
         char argsize[32] = {0};
         int vdin_mm_size = 0;
         bool isAtv = false;
+        bool is_low_memory_one_instance = false; // support only one instance
+        bool switch_source_one_instance = false;
         struct resman_para res_status;
         char value[PROPERTY_VALUE_MAX] = {0};
         int try_count = 0;
@@ -465,19 +468,34 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
         }
         else {
             vdin_mm_size =( res_status.v.query.value <= CODEC_MM_CMA_LOW) ?  HDMIN_BUFFER_SIZE_LIMIT_LOW : (res_status.v.query.value - 50);
+            if (res_status.v.query.value <= CODEC_MM_CMA_LOW_ONE_INSTANCE)
+                is_low_memory_one_instance = true;
             if (isAtv)
                 vdin_mm_size = vdin_mm_size > ATV_BUFFER_SIZE_LIMIT_1 ? ATV_BUFFER_SIZE_LIMIT_1 : vdin_mm_size;
         }
-        if (is_di_backend)
+        memset(&res_status, 0, sizeof(res_status));
+        res_status.v.query.type = RESMAN_TYPE_COUNTER;
+        res_status.k= RESMAN_ID_DECODER;
+        if (Resman_Query(&res_status) >= 0 && res_status.v.query.value > 0) {
+            if (strstr(res_status.v.query.app_name, "OMX")||
+                 strstr(res_status.v.query.app_name, "CODEC2")) {
+                LOGI("switch from Codec2 or Omx to hdmin\n");
+                if (is_low_memory_one_instance)
+                    switch_source_one_instance = true;
+            }
+        }
+        if (is_di_backend && !switch_source_one_instance)
             vdin_mm_size -= DI_BACKEND_KEEP_SIZE;//when di enable backend, switch atv channel, di doesn't release buffer.
         if (property_get("vendor.media.vdin.vdin_mm_size", value, NULL) > 0)
             vdin_mm_size = atoi(value);
         memcpy(res_status.v.query.name, "vdin", 4);
         sprintf(argsize, "size:%d", vdin_mm_size);
 
+        memset(&res_status, 0, sizeof(res_status));
+        res_status.k = RESMAN_ID_CODEC_MM;
+        res_status.v.query.type = RESMAN_TYPE_CODEC_MM;
         property_get("vendor.media.vdin.vdin_secure", value, "0");
         res_status.v.query.value = atoi(value);
-
         while (Resman_Query((void *)&res_status) >= 0 && try_count > 0)
         {
             if (res_status.v.query.avail > vdin_mm_size)
