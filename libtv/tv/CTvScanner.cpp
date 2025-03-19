@@ -2275,6 +2275,7 @@ int CTvScanner::FETypeHelperCB(int id, void *para, void *user) {
             if (TV_FE_ATSC == pT->mFEParas.getFEMode().getBase())
                 pT->mCurEv.mSortMode = pT->mCurEv.mSortMode | (TV_SCAN_DTV_STD_ATSC<<16);
             pT->mCurEv.mType = ScannerEvent::EVENT_SCAN_BEGIN;
+            pT->mCurEv.mTotalChannelCount = cp->atv_para.fe_cnt + cp->dtv_para.fe_cnt;
             pT->sendEvent(pT->mCurEv);
             }
             break;
@@ -2308,8 +2309,9 @@ int CTvScanner::FETypeHelperCB(int id, void *para, void *user) {
                 pT->mCurEv.mPercent = (tp->index * factor) / tp->total;
             }
 
-            if (pT->mCurEv.mTotalChannelCount == 0)
+            if (pT->mCurEv.mTotalChannelCount < tp->total) {
                 pT->mCurEv.mTotalChannelCount = tp->total;
+            }
             if (pT->mCurEv.mPercent >= factor)
                 pT->mCurEv.mPercent = factor -1;
 
