@@ -123,7 +123,7 @@ void AidlTvser::onEvent(const TvHidlParcel &hidlParcel) {
     std::string cfg = mTvServiceIntf->getMiscCfg(in_key, in_def);
     LOGI("%s, key:%s def:%s, cfg:%s", __FUNCTION__, in_key.c_str(), in_def.c_str(), cfg.c_str());
     *_aidl_return = cfg;
-    return ::ndk::ScopedAStatus::ok(); Void();
+    return ::ndk::ScopedAStatus::ok();
 }
 
 ::ndk::ScopedAStatus  AidlTvser::getHdmiPorts(int32_t in_inputSrc, int32_t* _aidl_return) {
@@ -378,7 +378,7 @@ int32_t in_vfmt, int32_t in_soundsys, int32_t in_p1, int32_t in_p2, int32_t* _ai
 
 ::ndk::ScopedAStatus AidlTvser::getTvDtvSystem(const std::string& in_country_code, std::string* _aidl_return) {
     *_aidl_return = mTvServiceIntf->getTvDtvSystem(in_country_code);
-    return ::ndk::ScopedAStatus::ok(); Void();
+    return ::ndk::ScopedAStatus::ok();
 }
 
 ::ndk::ScopedAStatus AidlTvser::getTvAtvSupport(const std::string& in_country_code, bool* _aidl_return) {
@@ -393,12 +393,12 @@ int32_t in_vfmt, int32_t in_soundsys, int32_t in_p1, int32_t in_p2, int32_t* _ai
 
 ::ndk::ScopedAStatus AidlTvser::getTvAtvSoundSystem(const std::string& in_country_code, std::string* _aidl_return) {
     *_aidl_return = mTvServiceIntf->getTvAtvSoundSystem(in_country_code);
-    return ::ndk::ScopedAStatus::ok(); Void();
+    return ::ndk::ScopedAStatus::ok();
 }
 
 ::ndk::ScopedAStatus AidlTvser::getTvAtvMinMaxFreq(const std::string& in_country_code, std::string* _aidl_return) {
     *_aidl_return = mTvServiceIntf->getTvAtvMinMaxFreq(in_country_code);
-    return ::ndk::ScopedAStatus::ok(); Void();
+    return ::ndk::ScopedAStatus::ok();
 }
 
 ::ndk::ScopedAStatus AidlTvser::getTvAtvStepScan(const std::string& in_country_code, bool* _aidl_return) {
@@ -408,7 +408,7 @@ int32_t in_vfmt, int32_t in_soundsys, int32_t in_p1, int32_t in_p2, int32_t* _ai
 
 ::ndk::ScopedAStatus AidlTvser::setTvCountry(const std::string& in_country) {
      mTvServiceIntf->setTvCountry(in_country);
-    return ::ndk::ScopedAStatus::ok(); Void();
+    return ::ndk::ScopedAStatus::ok();
 }
 
 ::ndk::ScopedAStatus AidlTvser::setCurrentLanguage(const std::string& in_lang) {

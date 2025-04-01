@@ -21,7 +21,13 @@
 #include "PQType.h"
 #include "json/json.h"
 
+
+#ifdef SYSTEMCONTROL_AIDL
+#include <SystemControlClient.h>
+#else
 #include <systemcontrol/SystemControlClient.h>
+#endif
+
 using namespace android;
 
 #ifndef DVB_SUCCESS
@@ -64,7 +70,9 @@ public:
     void onHdrInfoChange(int newHdrInfo __unused) {};
     void onDensityChange(int param1 __unused,int param2 __unused, int param3 __unused) {};
     void onScreenColorChange(int newColor);
-
+#ifdef SYSTEMCONTROL_AIDL
+    void onAudioEvent(int param1 __unused, int param2 __unused, int param3 __unused, int param4 __unused) {};
+#endif
     class IScreenColorChangeObserver {
     public:
         IScreenColorChangeObserver() {};

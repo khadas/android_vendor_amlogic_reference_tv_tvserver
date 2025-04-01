@@ -22,6 +22,7 @@ package {
 cc_library_shared {
     name: "libtv",
     compile_multilib: "both",
+    defaults: ["tvserver_common_go_defaults"],
 
     arch: {
         x86: {

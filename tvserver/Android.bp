@@ -92,10 +92,17 @@ tvserver_go_defaults {
     name: "tvserver_go_defaults",
 }
 
+tvserver_common_go_defaults {
+    name: "tvserver_common_go_defaults",
+}
+
 cc_binary {
     name: "tvserver",
     proprietary: true,
-    defaults: ["tvserver_go_defaults"],
+    defaults: [
+    "tvserver_go_defaults",
+    "tvserver_common_go_defaults",
+	],
 
     arch: {
         x86: {

@@ -23,6 +23,8 @@ cc_library_static {
     name: "libtv_utils",
     proprietary: true,
     compile_multilib: "both",
+    defaults: ["tvserver_common_go_defaults"],
+
     srcs: [
         "CFile.cpp",
         "CTvLog.cpp",

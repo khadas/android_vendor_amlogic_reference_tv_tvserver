@@ -9,6 +9,7 @@ import (
 
 func init() {
     android.RegisterModuleType("tvserver_go_defaults", tvserver_DefaultsFactory)
+    android.RegisterModuleType("tvserver_common_go_defaults", tvserver_common_DefaultsFactory)
 }
 
 func tvserver_DefaultsFactory() (android.Module) {
@@ -45,6 +46,36 @@ func tvserver_DefaultsFactory() (android.Module) {
             p.Shared_libs = append(p.Shared_libs, "libbinder")
             p.Vintf_fragments = append(p.Vintf_fragments, "manifest_tv.xml")
             p.Cflags = append(p.Cflags, "-DTVSERVER_HIDL")
+        }
+        ctx.AppendProperties(p)
+    })
+
+    return module
+}
+
+func tvserver_common_DefaultsFactory() (android.Module) {
+    module := cc.DefaultsFactory()
+    android.AddLoadHook(module, func(ctx android.LoadHookContext) {
+        type props struct {
+            Srcs []string
+            Shared_libs []string
+            Vintf_fragments []string
+            Cflags []string
+        }
+        p := &props{}
+
+        PlatformSdkVersion := ctx.Config().PlatformSdkVersion().String()
+        IntPlatformVndkVersion,err := strconv.Atoi(PlatformSdkVersion)
+        if err != nil {
+            fmt.Printf("tvserver: Failed to convert sdkVersion: %v, using default version\n", err)
+            IntPlatformVndkVersion = 34
+        }
+        fmt.Printf("tvserver: sdkVersion:%d\n", IntPlatformVndkVersion)
+
+        if IntPlatformVndkVersion > 34 {
+            fmt.Println("tvserver: systemcontrol use aidl")
+            p.Shared_libs = append(p.Shared_libs, "vendor.amlogic.hardware.systemcontrol-V1-ndk")
+            p.Cflags = append(p.Cflags, "-DSYSTEMCONTROL_AIDL")
         }
         ctx.AppendProperties(p)
     })
