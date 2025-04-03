@@ -32,6 +32,8 @@ typedef enum tv_set_color_frame_time {
      * disable color frame
      */
     TV_SET_TIME_DISABLE = 6,
+    //for vrr
+    TV_SET_TIME_ALWAYS_FOR_VRR = 8,
 } tv_set_color_frame_time_t;
 
 class CVideotunnel {
@@ -41,8 +43,9 @@ public:
     ~CVideotunnel();
     int SetTunnelId(int id);
     int GetTunnelId();
-    int VT_setvideoColor(bool needColor, bool always);
+    int VT_setvideoColor(bool needColor, bool always, bool vrr = false);
     int VT_disableColorFrame();
+
 
     static CVideotunnel *getInstance();
 

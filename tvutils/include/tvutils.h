@@ -141,7 +141,7 @@ int setVideoColor(int color);
 int getScreenColorSetting();
 int getScreenStaticFrameEnable();
 int tvsetAudioParam(int param1, int param2, int param3, int param4);
-void setDlgControl();
+bool getDlgControl();
 
 extern int Tv_MiscRegs(const char *cmd);
 

@@ -1471,13 +1471,14 @@ int getKernelMinorVersion(void)
     return retVal;
 }
 
-void setDlgControl()
+bool getDlgControl()
 {
     const sp<SystemControlClient> &sws = getSystemControlService();
     if (sws != nullptr) {
-        sws->dlgControl();
+         return sws->dlgControl();
     } else {
         LOGD("%s: getSystemControlService error ", __FUNCTION__);
     }
+    return false;
 }
 

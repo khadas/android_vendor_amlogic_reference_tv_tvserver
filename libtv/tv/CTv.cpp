@@ -2376,7 +2376,6 @@ int CTv::SetSourceSwitchInputLocked(tv_source_input_t virtual_input, tv_source_i
     if (source_input != SOURCE_DTV) {
         if (mpTvin->SwitchPort ( cur_port ) == 0) { //ok
             mTvAction |= TV_ACTION_IN_VDIN;
-            UpdateDlgProperty(source_input);//set DLG prop status
             if (source_input != SOURCE_SPDIF) {
                 unsigned char std;
                 SSMReadCVBSStd(&std);
@@ -2461,9 +2460,8 @@ void CTv::onSigToStable()
 
     if (source_type == SOURCE_TYPE_HDMI) {//set pq mode according to singal for hdmi source
         setPictureModeBySignal(PQ_MODE_SWITCH_TYPE_INIT);
-
-        //SetVRRStatusBySignal();
-        //if (mVRRStatusChange) return;
+        //for vrr/dlg control
+        CVideotunnel::getInstance()->VT_setvideoColor(true, true, true);
     }
 
     if (source_type == SOURCE_TYPE_TV) {
@@ -2548,11 +2546,20 @@ void CTv::onSigStillStable()
         mAv.SetVideoLayerStatus(ENABLE_VIDEO_LAYER);
     }
 
-    CMessage msg;
-    msg.mDelayMs = 0;
-    msg.mType = CTvMsgQueue::TV_MSG_ENABLE_VIDEO_LATER;
-    msg.mpPara[0] = 2;
-    mTvMsgQueue->sendMsg ( msg );
+    bool unmuteVideo = true;
+    tv_source_input_type_t source_type = CTvin::Tvin_SourceInputToSourceInputType(m_source_input);
+    if ((source_type == SOURCE_TYPE_HDMI) && (true == getDlgControl())) {
+        unmuteVideo = false;
+        LOGD ( "%s, unmute by dlg control\n", __FUNCTION__);
+    }
+
+    if (unmuteVideo) {
+        CMessage msg;
+        msg.mDelayMs = 0;
+        msg.mType = CTvMsgQueue::TV_MSG_ENABLE_VIDEO_LATER;
+        msg.mpPara[0] = 2;
+        mTvMsgQueue->sendMsg ( msg );
+    }
 
     m_last_sig_info.fps            = m_cur_sig_info.fps;
     m_last_sig_info.is_dvi         = m_cur_sig_info.is_dvi;
@@ -2572,7 +2579,6 @@ void CTv::onSigStillStable()
     ev.mReserved = getHDMIFrameRate();
     sendTvEvent ( ev );
 
-    tv_source_input_type_t source_type = CTvin::Tvin_SourceInputToSourceInputType(m_source_input);
     if (source_type == SOURCE_TYPE_HDMI) {
         sendQmsEvent();
     }
@@ -3219,10 +3225,6 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
         ret = mpTvin->VDIN_SetGameMode((pq_status_update_e)gameStatus);
     }
 
-    if (m_source_input != SOURCE_INVALID) {
-        setDlgControl();
-    }
-
     if (autoSwitchFlag == PQ_MODE_SWITCH_TYPE_INIT) {
         MnoNeedAutoSwitchToMonitorMode = false;
     } else {
@@ -3231,9 +3233,8 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
         } else {
             MnoNeedAutoSwitchToMonitorMode = false;
         }
-        //tvin_port_t cur_port = mpTvin->Tvin_GetSourcePortBySourceInput(m_source_input);
-        //mpTvin->SwitchPort (cur_port);
         ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+        mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
         if (mpTvin->Tvin_StopDecoder() < 0) {
         LOGW ( "%s,stop decoder failed.", __FUNCTION__);
         }
@@ -3257,9 +3258,6 @@ int CTv::Tv_SetDLGEnable(bool enable)
         }
 
         if ( 0 == ret ) {
-            if (m_source_input != SOURCE_INVALID) {
-                setDlgControl();
-            }
             LOGD("%s:update DLG EDID status success!\n",__FUNCTION__);
         } else {
             LOGD("%s:update DLG EDID status fail!\n",__FUNCTION__);
@@ -3373,6 +3371,8 @@ int CTv::TV_SetVRREnable (bool enable)
         return ret;
     }
 
+    ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+    mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
     mpTvin->Tvin_StopDecoder();
     tvWriteSysfs(VRR_FUNC_CTRL_PATH, (int)enable );
     SSMSaveVRREnable(int8_t(enable));
@@ -3588,6 +3588,8 @@ int CTv::LoadEdidData(int isNeedBlackScreen, int isDolbyVisionEnable, int isDlgV
     int ret = -1;
 
     if (isNeedBlackScreen  == 1) {
+        ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+        mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
         mpTvin->Tvin_StopDecoder();
     }
 
@@ -3668,6 +3670,7 @@ int CTv::SetHdmiEdidVersion(tv_hdmi_port_id_t port, tv_hdmi_edid_version_t versi
 
     tv_hdmi_edid_version_t currentVersion = SSMReadHDMIEdidVersion(port);
     if (currentVersion != version) {
+        mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
         ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
         mpTvin->Tvin_StopDecoder();
 

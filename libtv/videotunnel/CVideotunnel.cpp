@@ -94,10 +94,16 @@ int CVideotunnel::SetVideotunnelSolidColor(tv_set_color_frame cmd, tv_set_color_
     return ret;
 }
 
-int CVideotunnel::VT_setvideoColor(bool needColor, bool always)
+int CVideotunnel::VT_setvideoColor(bool needColor, bool always,  bool vrr)
 {
     int ret = -1 ;
     LOGD("%s: needColor:%d, always:%d", __FUNCTION__, needColor, always);
+
+    if (vrr) {
+        LOGD("%s: use vrr mute", __FUNCTION__);
+        return SetVideotunnelSolidColor(TV_SET_BLACK,TV_SET_TIME_ALWAYS_FOR_VRR);
+    }
+
     if (needColor) {
         if (always) {
             ret = SetVideotunnelSolidColor((tv_set_color_frame)getScreenColorSetting(),TV_SET_TIME_ALWAYS);
