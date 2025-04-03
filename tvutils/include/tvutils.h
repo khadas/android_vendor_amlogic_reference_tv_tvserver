@@ -72,6 +72,7 @@ public:
     void onScreenColorChange(int newColor);
 #ifdef SYSTEMCONTROL_AIDL
     void onAudioEvent(int param1 __unused, int param2 __unused, int param3 __unused, int param4 __unused) {};
+    void notifyChangeActiveMode(int32_t param1 __unused, int32_t param2 __unused, int32_t param3 __unused) {};
 #endif
     class IScreenColorChangeObserver {
     public:
