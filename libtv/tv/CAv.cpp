@@ -767,7 +767,7 @@ int CAv::SetTSSource(int ts_source)
 #endif
 }
 
-int CAv::StartTS(unsigned short vpid, unsigned short apid, unsigned short pcrid, int vfmt, int afmt)
+int CAv::StartTS(unsigned short vpid, unsigned short apid, unsigned short pcrid, int vfmt, int afmt, int audio_address)
 {
 #ifdef SUPPORT_ADTV
     if (mIsTsplayer == false) {
@@ -846,6 +846,16 @@ int CAv::StartTS(unsigned short vpid, unsigned short apid, unsigned short pcrid,
         LOGD("%s: ret is %d\n", __FUNCTION__, ret);
         return -1;
     }
+
+    int audio_addr = audio_address;
+    LOGD("%s: audio_addr is %d\n", __FUNCTION__, audio_addr);
+    if (mSession != INVALID_PLAYER_HDLE)
+        ret = AmTsPlayer_setParams(mSession, AM_TSPLAYER_KEY_SET_AUDIO_PATCH_ADDRESS, &audio_addr);
+    if (ret != AM_TSPLAYER_OK) {
+        LOGD("%s: SET_AUDIO_PATCH_ADDRESS ret is %d\n", __FUNCTION__, ret);
+        return -1;
+    }
+
     if (mSession != INVALID_PLAYER_HDLE)
         ret = AmTsPlayer_startAudioDecoding(mSession);
     if (ret != AM_TSPLAYER_OK) {

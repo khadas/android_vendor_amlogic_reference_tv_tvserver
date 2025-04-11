@@ -1106,7 +1106,7 @@ int CTv::playDvbcProgram ( int progId )
     }
     mTvEpg.leaveProgram();
     mTvEpg.leaveChannel();
-    startPlayTv ( SOURCE_DTV, vpid, apid, prog.getPcrId(), vfmt, afmt );
+    startPlayTv ( SOURCE_DTV, vpid, apid, prog.getPcrId(), vfmt, afmt, 0 );
 
     mTvEpg.enterChannel ( channel.getID() );
     mTvEpg.enterProgram ( prog.getID() );
@@ -1245,7 +1245,8 @@ int CTv::setAudioAD (int enable, int aPid, int aFmt)
 }
 
 int CTv::playDtvProgramUnlocked (const char *feparas, int mode, int freq, int para1, int para2,
-                          int vpid, int vfmt, int apid, int afmt, int pcr, int audioCompetition __unused)
+                          int vpid, int vfmt, int apid, int afmt, int pcr, int audioCompetition __unused,
+                          int audio_address)
 {
     int ret = 0;
     int FeMode = 0;
@@ -1275,7 +1276,7 @@ int CTv::playDtvProgramUnlocked (const char *feparas, int mode, int freq, int pa
         }
     }
     mTvAction |= TV_ACTION_PLAYING;
-    ret = startPlayTv ( SOURCE_DTV, vpid, apid, pcr, vfmt, afmt );
+    ret = startPlayTv ( SOURCE_DTV, vpid, apid, pcr, vfmt, afmt, audio_address);
 /*No need check, FE Will report status.*/
     CMessage msg;
     msg.mDelayMs = 2000;
@@ -1303,8 +1304,8 @@ int CTv::playDtvProgram(int mode, int freq, int para1, int para2, int vpid, int 
     return playDtvProgram(NULL, mode, freq, para1, para2, vpid, vfmt, apid, afmt, pcr, audioCompetition);
 }
 int CTv::playDtvProgramUnlocked(const char* feparas, int vpid, int vfmt, int apid,
-        int afmt, int pcr, int audioCompetition) {
-    return playDtvProgramUnlocked(feparas, 0, 0, 0, 0, vpid, vfmt, apid, afmt, pcr, audioCompetition);
+        int afmt, int pcr, int audioCompetition, int audioadress) {
+    return playDtvProgramUnlocked(feparas, 0, 0, 0, 0, vpid, vfmt, apid, afmt, pcr, audioCompetition, audioadress);
 }
 int CTv::playDtvProgram(const char* feparas, int vpid, int vfmt, int apid,
         int afmt, int pcr, int audioCompetition) {
@@ -1381,7 +1382,7 @@ int CTv::playDtmbProgram ( int progId )
 
     mTvEpg.leaveProgram();
     mTvEpg.leaveChannel();
-    startPlayTv ( SOURCE_DTV, vpid, apid, prog.getPcrId(), vfmt, afmt );
+    startPlayTv ( SOURCE_DTV, vpid, apid, prog.getPcrId(), vfmt, afmt, 0);
     mTvEpg.enterChannel ( channel.getID() );
     mTvEpg.enterProgram ( prog.getID() );
     return 0;
@@ -1568,7 +1569,7 @@ int CTv::GetAudioVolumeCompensationVal(int progxxId __unused)
     return tmpVolValue;
 }
 
-int CTv::startPlayTv ( int source, int vid, int aid, int pcrid, int vfat, int afat )
+int CTv::startPlayTv ( int source, int vid, int aid, int pcrid, int vfat, int afat, int audio_address )
 {
     LOGD ("%s\n", __FUNCTION__);
     if ( source == SOURCE_DTV ) {
@@ -1581,7 +1582,7 @@ int CTv::startPlayTv ( int source, int vid, int aid, int pcrid, int vfat, int af
         }
 
         LOGD ( "%s, start Play DTV SwitchSourceTime Time = %fs!\n", __FUNCTION__,getUptimeSeconds());
-        return mAv.StartTS (vid, aid, pcrid, vfat, afat );
+        return mAv.StartTS (vid, aid, pcrid, vfat, afat, audio_address);
     }
     return -1;
 }
@@ -2554,6 +2555,7 @@ void CTv::onSigStillStable()
             || !mEnableLockModule) {
         mAv.SetVideoLayerStatus(ENABLE_VIDEO_LAYER);
     }
+
     CMessage msg;
     msg.mDelayMs = 0;
     msg.mType = CTvMsgQueue::TV_MSG_ENABLE_VIDEO_LATER;

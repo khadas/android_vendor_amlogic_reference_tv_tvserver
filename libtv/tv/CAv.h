@@ -86,7 +86,6 @@ typedef enum video_display_resolution_e {
     VPP_DISPLAY_RESOLUTION_MAX,
 } video_display_resolution_t;
 
-
 class CAv {
 public:
     CAv();
@@ -161,7 +160,7 @@ public:
     int ResetAudioDecoder();
     int SetADAudio(unsigned int enable, int apid, int afmt);
     int SetTSSource(int ts_source);
-    int StartTS(unsigned short vpid, unsigned short apid, unsigned short pcrid, int vfmt, int afmt);
+    int StartTS(unsigned short vpid, unsigned short apid, unsigned short pcrid, int vfmt, int afmt, int audio_address );
     int StopTS();
     int AudioGetOutputMode(int *mode);
     int AudioSetOutputMode(int mode);

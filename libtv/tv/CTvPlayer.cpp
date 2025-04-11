@@ -45,6 +45,7 @@ CDTVTvPlayer::CDTVTvPlayer(CTv *tv) : CTvPlayer(tv) {
     mParam = NULL;
     mSourceChanged = true;
     mOffset = -1;
+    mAudioaudioAddr = 0;
     mDisableTimeShifting = propertyGetBool("vendor.tv.dtv.tvserver.tf.disable", true);
     mIsTsplayer = propertyGetBool("vendor.tv.dtv.tsplayer.enable", false);
 }
@@ -174,6 +175,7 @@ int CDTVTvPlayer::setParam(const char *param) {
         free((void*)mParam);
     mParam = param? strdup(param) : NULL;
     mMode = paramGetInt(mParam, NULL, "mode", PLAY_MODE_LIVE);
+    mAudioaudioAddr = paramGetInt(mParam, NULL, "audioAddr", 0);
     mSourceChanged = true;
     //DO NOT use this param, use prop:tv.dtv.tf.disable instead
     //mDisableTimeShifting = paramGetInt(mParam, NULL, "disableTimeShifting", 0) ? true : false;
@@ -207,7 +209,7 @@ int CDTVTvPlayer::start(const char *param) {
 
         case PLAY_MODE_TIMESHIFT: {//return to play live
             LOGD("rPLAY_MODE_TIMESHIFT---");
-            ret = pTv->playDtvProgramUnlocked(mFEParam, mVpid, mVfmt, mApid, mAfmt, mPpid, paramGetInt(mAparam, NULL, "AudComp", 0));
+            ret = pTv->playDtvProgramUnlocked(mFEParam, mVpid, mVfmt, mApid, mAfmt, mPpid, paramGetInt(mAparam, NULL, "AudComp", 0), mAudioaudioAddr);
             if (ret == 0)
                 mMode = PLAY_MODE_LIVE;
         }break;
@@ -433,7 +435,7 @@ int CDTVTvPlayer::startLive(const char *param __unused)
 {
     int ret = -1;
 
-    ret = pTv->playDtvProgramUnlocked(mFEParam, mVpid, mVfmt, mApid, mAfmt, mPpid, paramGetInt(mAparam, NULL, "AudComp", 0));
+    ret = pTv->playDtvProgramUnlocked(mFEParam, mVpid, mVfmt, mApid, mAfmt, mPpid, paramGetInt(mAparam, NULL, "AudComp", 0), mAudioaudioAddr);
     mMode = PLAY_MODE_LIVE;
     return ret;
 }

@@ -105,6 +105,7 @@ class CDTVTvPlayer : public CTvPlayer, public CTvRecord::IObserver {
 
         bool mSourceChanged;
 
+        int mAudioaudioAddr;
 
 #ifdef SUPPORT_ADTV
         static int readMediaInfoFromFile(const char *file_path, AM_AV_TimeshiftMediaInfo_t *info);

@@ -345,9 +345,9 @@ public:
     virtual int playDtvProgram ( int, int, int, int, int, int, int, int, int, int);
     virtual int playDtvProgramUnlocked( int, int, int, int, int, int, int, int, int, int);
     virtual int playDtvProgram(const char *, int, int, int, int, int, int, int, int, int, int);
-    virtual int playDtvProgramUnlocked(const char *, int, int, int, int, int, int, int, int, int, int);
+    virtual int playDtvProgramUnlocked(const char *, int, int, int, int, int, int, int, int, int, int, int audio_address = 0);
     virtual int playDtvProgram(const char *, int, int, int, int, int, int);
-    virtual int playDtvProgramUnlocked(const char *, int, int, int, int, int, int);
+    virtual int playDtvProgramUnlocked(const char *, int, int, int, int, int, int, int);
     virtual int playDtvTimeShift (const char *feparas, void *para, int audioCompetition);
     virtual int playDtvTimeShiftUnlocked(const char *feparas, void *para, int audioCompetition);
     virtual int stopPlayingLock();
@@ -594,7 +594,7 @@ protected:
     int stopPlaying(bool isShowTestScreen);
     int stopPlaying(bool isShowTestScreen, bool resetFE);
     void sendTvEvent ( const CTvEv &ev );
-    int startPlayTv ( int source, int vid, int aid, int pcrid, int vfat, int afat );
+    int startPlayTv ( int source, int vid, int aid, int pcrid, int vfat, int afat, int audio_address );
     //scan observer
     void onEvent ( const CTvScanner::ScannerEvent &ev );
     //epg observer
