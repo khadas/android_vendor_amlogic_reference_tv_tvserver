@@ -30,9 +30,14 @@ int tv_scan_config_load(const char *file_name)
         delete pIniFile;
 
     pIniFile = new CIniFile();
-    pIniFile->LoadFromFile(file_name);
+    int ret = pIniFile->LoadFromFile(file_name);
+    if (0 != ret) {
+       LOGE("%s: LoadFromFile failed for %s", __FUNCTION__, file_name);
+       delete pIniFile;
+       pIniFile = nullptr;
+       return -1;
+    }
     strncpy(mpFilePath, file_name, sizeof(mpFilePath)-1);
-
     return 0;
 }
 
@@ -46,73 +51,95 @@ int tv_scan_config_unload(void)
 
 const char* get_tv_support_country_list(void)
 {
-    return pIniFile->GetString(CFG_TV_SCAN_SECTION, CFG_TV_SUPPORT_COUNTRY_LIST, NULL);
+    if (pIniFile != NULL)
+        return pIniFile->GetString(CFG_TV_SCAN_SECTION, CFG_TV_SUPPORT_COUNTRY_LIST, NULL);
+    return "";
 }
 
 const char* get_tv_current_country(void)
 {
-    return pIniFile->GetString(CFG_TV_SCAN_SECTION, CFG_TV_CURRENT_COUNTRY, NULL);
+    if (pIniFile != NULL)
+        return pIniFile->GetString(CFG_TV_SCAN_SECTION, CFG_TV_CURRENT_COUNTRY, NULL);
+    return "";
 }
 
 const char* get_tv_country_name(const char *country_code)
 {
     char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };
     strcat(strcat(section, CFG_TV_COUNTRY_SECTION), country_code);
-    return pIniFile->GetString(section, CFG_TV_COUNTRY_NAME, NULL);
+    if (pIniFile != NULL)
+        return pIniFile->GetString(section, CFG_TV_COUNTRY_NAME, NULL);
+    return "";
 }
 
 const char* get_tv_search_mode(const char *country_code)
 {
     char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };
     strcat(strcat(section, CFG_TV_COUNTRY_SECTION), country_code);
-    return pIniFile->GetString(section, CFG_TV_SEARCH_MODE, NULL);
+    if (pIniFile != NULL)
+        return pIniFile->GetString(section, CFG_TV_SEARCH_MODE, NULL);
+    return "";
 }
 
 bool get_tv_dtv_support(const char *country_code)
 {
     char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };
     strcat(strcat(section, CFG_TV_COUNTRY_SECTION), country_code);
-    return (pIniFile->GetInt(section, CFG_TV_DTV_SUPPORT, 0) != 0);
+    if (pIniFile != NULL)
+        return (pIniFile->GetInt(section, CFG_TV_DTV_SUPPORT, 0) != 0);
+    return false;
 }
 
 const char* get_tv_dtv_system(const char *country_code)
 {
     char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };
     strcat(strcat(section, CFG_TV_COUNTRY_SECTION), country_code);
-    return pIniFile->GetString(section, CFG_TV_DTV_SYSTEM, NULL);
+    if (pIniFile != NULL)
+        return pIniFile->GetString(section, CFG_TV_DTV_SYSTEM, NULL);
+    return "";
 }
 
 bool get_tv_atv_support(const char *country_code)
 {
     char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };
     strcat(strcat(section, CFG_TV_COUNTRY_SECTION), country_code);
-    return (pIniFile->GetInt(section, CFG_TV_ATV_SUPPORT, 0) != 0);
+    if (pIniFile != NULL)
+       return (pIniFile->GetInt(section, CFG_TV_ATV_SUPPORT, 0) != 0);
+    return false;
 }
 
 const char* get_tv_atv_color_system(const char *country_code)
 {
     char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };
     strcat(strcat(section, CFG_TV_COUNTRY_SECTION), country_code);
-    return pIniFile->GetString(section, CFG_TV_ATV_COLOR_SYSTEM, NULL);
+    if (pIniFile != NULL)
+        return pIniFile->GetString(section, CFG_TV_ATV_COLOR_SYSTEM, NULL);
+    return "";
 }
 
 const char* get_tv_atv_sound_system(const char *country_code)
 {
     char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };
     strcat(strcat(section, CFG_TV_COUNTRY_SECTION), country_code);
-    return pIniFile->GetString(section, CFG_TV_ATV_SOUND_SYSTEM, NULL);
+    if (pIniFile != NULL)
+        return pIniFile->GetString(section, CFG_TV_ATV_SOUND_SYSTEM, NULL);
+    return "";
 }
 
 const char* get_tv_atv_min_max_freq(const char *country_code)
 {
     char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };
     strcat(strcat(section, CFG_TV_COUNTRY_SECTION), country_code);
-    return pIniFile->GetString(section, CFG_TV_ATV_MIN_MAX_FREQ, NULL);
+    if (pIniFile != NULL)
+        return pIniFile->GetString(section, CFG_TV_ATV_MIN_MAX_FREQ, NULL);
+    return "";
 }
 
 bool get_tv_atv_step_scan(const char *country_code)
 {
     char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };
     strcat(strcat(section, CFG_TV_COUNTRY_SECTION), country_code);
-    return (pIniFile->GetInt(section, CFG_TV_ATV_STEP_SCAN, 0) != 0);
+    if (pIniFile != NULL)
+        return (pIniFile->GetInt(section, CFG_TV_ATV_STEP_SCAN, 0) != 0);
+    return false;
 }

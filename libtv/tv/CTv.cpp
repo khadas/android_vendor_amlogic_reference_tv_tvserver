@@ -103,14 +103,6 @@ CTv::CTv():mTvDmx(0), mTvDmx1(1), mTvDmx2(2)
     mBlockState = BLOCK_STATE_NONE;
     mIsLoadEdidWithPort = false;
     mTvMsgQueue->startMsgQueue();
-    /*int kernelVersion = getKernelMajorVersion();
-    if (kernelVersion > 4) {//kernel 5.4
-        tv_config_load (TV_CONFIG_FILE_PATH_1);
-        tv_scan_config_load(TV_SCAN_CONFIG_FILE_PATH_1);
-    } else {//kernel 4.9
-        tv_config_load (TV_CONFIG_FILE_PATH_0);
-        tv_scan_config_load(TV_SCAN_CONFIG_FILE_PATH_0);
-    }*/
 
     module_sum_load(TV_MODEL_SUM_FILE_PATH);
     char modelName[32] = {0};
@@ -2012,7 +2004,7 @@ int CTv::OpenTv ( void )
     }
 
     int isLoadEdidWithPort = config_get_int(CFG_SECTION_HDMI, TV_CONFIG_LOAD_EDID_WITH_PORT_EN, 1);
-    if (getKernelMajorVersion() == 5 && getKernelMinorVersion() == 1 && isLoadEdidWithPort) {
+    if ((getKernelMajorVersion() > 5 || (getKernelMajorVersion() == 5 && getKernelMinorVersion() == 1)) && isLoadEdidWithPort) {
         LOGD("%s: Load Edid With Port!\n", __FUNCTION__);
         mIsLoadEdidWithPort = true;
     } else {

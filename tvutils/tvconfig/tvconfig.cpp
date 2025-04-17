@@ -28,7 +28,13 @@ int tv_config_load(const char *file_name)
         delete pIniFile;
 
     pIniFile = new CIniFile();
-    pIniFile->LoadFromFile(file_name);
+    int ret = pIniFile->LoadFromFile(file_name);
+    if (0 != ret) {
+       LOGE("%s: LoadFromFile failed for %s", __FUNCTION__, file_name);
+       delete pIniFile;
+       pIniFile = nullptr;
+       return -1;
+    }
     strncpy(mpFilePath, file_name, sizeof(mpFilePath)-1);
     return 0;
 }
@@ -42,33 +48,43 @@ int tv_config_unload()
 
 int config_set_str(const char *section, const char *key, const char *value)
 {
-    return pIniFile->SetString(section, key, value);
+    if (pIniFile != NULL)
+        return pIniFile->SetString(section, key, value);
+    return 0;
 }
 
 const char *config_get_str(const char *section,  const char *key, const char *def_value)
 {
-    return pIniFile->GetString(section, key, def_value);
+    if (pIniFile != NULL)
+        return pIniFile->GetString(section, key, def_value);
+    return def_value;
 }
 
 int config_get_int(const char *section, const char *key, const int def_value)
 {
-    return pIniFile->GetInt(section, key, def_value);
+    if (pIniFile != NULL)
+        return pIniFile->GetInt(section, key, def_value);
+    return def_value;
 }
 
 int config_set_int(const char *section, const char *key, const int value)
 {
-    pIniFile->SetInt(section, key, value);
+    if (pIniFile != NULL)
+        pIniFile->SetInt(section, key, value);
     return 0;
 }
 
 float config_get_float(const char *section, const char *key, const float def_value)
 {
-    return pIniFile->GetFloat(section, key, def_value);
+    if (pIniFile != NULL)
+        return pIniFile->GetFloat(section, key, def_value);
+    return def_value;
 }
 
 int config_set_float(const char *section, const char *key, const int value)
 {
-    pIniFile->SetFloat(section, key, value);
+    if (pIniFile != NULL)
+        pIniFile->SetFloat(section, key, value);
     return 0;
 }
 
@@ -81,7 +97,13 @@ int module_sum_load(const char *file_name)
         delete pModelFile;
 
     pModelFile = new CIniFile();
-    pModelFile->LoadFromFile(file_name);
+    int ret = pModelFile->LoadFromFile(file_name);
+    if (0 != ret) {
+       LOGE("%s: LoadFromFile failed for %s", __FUNCTION__, file_name);
+       delete pIniFile;
+       pIniFile = nullptr;
+       return -1;
+    }
     strncpy(mpModelFilePath, file_name, sizeof(mpModelFilePath)-1);
     return 0;
 }
@@ -95,6 +117,9 @@ int module_sum_unload()
 
 const char *module_sum_get_str(const char *section, const char *key, const char *def_value)
 {
-    return pModelFile->GetString(section, key, def_value);
+    if (pModelFile != NULL)
+        return pModelFile->GetString(section, key, def_value);
+    else
+        return def_value;
 }
 

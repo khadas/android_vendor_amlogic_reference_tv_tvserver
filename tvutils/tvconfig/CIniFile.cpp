@@ -210,11 +210,21 @@ int CIniFile::SetInt(const char *section, const char *key, int value)
 
 const char *CIniFile::GetString(const char *section, const char *key, const char *def_value)
 {
-    SECTION *pSec = getSection(section);
-    if (pSec == NULL) return def_value;
-    LINE *pLine = getKeyLineAtSec(pSec, key);
-    if (pLine == NULL) return def_value;
 
+    if (section == NULL || key == NULL) {
+         LOGD("param is NULL, section=%s key=%s", section, key);
+         return def_value;
+    }
+    SECTION *pSec = getSection(section);
+    if (pSec == NULL) {
+        LOGE("Section not found: %s", section);
+        return def_value;
+    }
+    LINE *pLine = getKeyLineAtSec(pSec, key);
+    if (pLine == NULL || pLine->pValueStart == NULL) {
+         LOGW("Key found but value is NULL, section=%s key=%s", section, key);
+         return def_value;
+    }
     return pLine->pValueStart;
 }
 
@@ -305,10 +315,11 @@ int CIniFile::InsertKeyLine(SECTION *pSec, LINE *line)
 
 SECTION *CIniFile::getSection(const char *section)
 {
-    //section
     for (SECTION *psec = mpFirstSection; psec != NULL; psec = psec->pNext) {
-        if (strncmp((psec->pLine->Text) + 1, section, strlen(section)) == 0)
-            return psec;
+        if (psec->pLine && psec->pLine->Text[0] != '\0') {
+            if (strncmp(psec->pLine->Text + 1, section, strlen(section)) == 0)
+                return psec;
+        }
     }
     LOGE("not find section: %s", section);
     return NULL;
@@ -316,14 +327,23 @@ SECTION *CIniFile::getSection(const char *section)
 
 LINE *CIniFile::getKeyLineAtSec(SECTION *pSec, const char *key)
 {
-    //line
-    for (LINE *pline = pSec->pLine->pNext; (pline != NULL && pline->type != LINE_TYPE_SECTION); pline = pline->pNext) {
+    if (pSec == nullptr || pSec->pLine == nullptr) {
+        LOGE("getKeyLineAtSec: invalid pSec or pSec->pLine is NULL");
+        return NULL;
+    }
+
+    for (LINE *pline = pSec->pLine->pNext;
+         (pline != NULL && pline->type != LINE_TYPE_SECTION);
+         pline = pline->pNext)
+    {
         if (pline->type == LINE_TYPE_KEY) {
             if (strncmp(pline->Text, key, strlen(key)) == 0)
                 return pline;
         }
     }
+
     return NULL;
+
 }
 
 void CIniFile::allTrim(char *Str)
