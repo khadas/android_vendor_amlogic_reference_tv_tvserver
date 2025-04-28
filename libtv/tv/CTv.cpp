@@ -2032,7 +2032,7 @@ int CTv::OpenTv ( void )
     }
 
     //add tvpath
-    if (mpTvin->Tvin_RemovePath (TV_PATH_TYPE_TVIN) > 0) {
+    if (mpTvin->Tvin_RemovePath (TV_PATH_TYPE_TVIN) >= 0) {
         mpTvin->VDIN_AddVideoPath(TV_PATH_VDIN_AMLVIDEO2_PPMGR_DEINTERLACE_AMVIDEO);
     }
     /*if (IsSupportPIP()) {
@@ -2040,7 +2040,7 @@ int CTv::OpenTv ( void )
             mpTvin->VDIN_AddVideoPath(TV_PATH_VDIN2_DEINTERLACE1_VIDEOQUEUE2);
         }
     }*/
-    if (mpTvin->Tvin_RemovePath (TV_PATH_TYPE_DEFAULT) > 0) {
+    if (mpTvin->Tvin_RemovePath (TV_PATH_TYPE_DEFAULT) >= 0) {
             mpTvin->VDIN_AddVideoPath(TV_PATH_DECODER_AMLVIDEO2_PPMGR_DEINTERLACE_AMVIDEO);
     }
 
