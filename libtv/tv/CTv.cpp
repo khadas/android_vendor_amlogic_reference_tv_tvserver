@@ -772,7 +772,7 @@ int CTv::Scan(const char *feparas, const char *scanparas) {
     mTvScanner->setObserver(mTvMsgQueue.get());
     mDtvScanRunningStatus = DTV_SCAN_RUNNING_NORMAL;
     mTvScanner->SetCurrentLanguage(GetCurrentLanguage());
-
+    
     return mTvScanner->Scan(fp, sp);
 }
 
@@ -995,6 +995,7 @@ int CTv::stopScan()
     } else {
         mAv.SetVideoScreenColor(VIDEO_LAYER_BLACK);
     }
+    mpTvin->AFE_EnableSearchStatus(false);
     //CVpp::getInstance()->VPP_setVideoColor(false);
     mpTvin->Tvin_StopDecoder();
     //mTvEpg.leaveChannel();

@@ -588,6 +588,7 @@ typedef struct vdin_qms_param_s {
 #define TVIN_IOC_CALLMASTER_GET     _IO( TVIN_IOC_MAGIC, 0x1d)
 #define TVIN_IOC_S_AFE_ADC_COMP_CAL  _IOW(TVIN_IOC_MAGIC, 0x1e, struct tvafe_adc_comp_cal_s)
 #define TVIN_IOC_G_AFE_ADC_COMP_CAL  _IOR(TVIN_IOC_MAGIC, 0x1f, struct tvafe_adc_comp_cal_s)
+#define TVIN_IOC_S_AFE_ATV_SEARCH   _IOW(TVIN_IOC_MAGIC, 0x29, unsigned int)
 //#define TVIN_IOC_LOAD_REG           _IOW(TVIN_IOC_MAGIC, 0x20, struct am_regs_s)
 #define TVIN_IOC_S_AFE_ADC_DIFF     _IOW(TVIN_IOC_MAGIC, 0x21, struct tvafe_adc_cal_clamp_s)
 #define TVIN_IOC_S_AFE_SONWON       _IO(TVIN_IOC_MAGIC, 0x22)
@@ -824,6 +825,7 @@ public:
     int AFE_GetAdcCompCal ( struct tvafe_adc_comp_cal_s *adccalvalue );
     int AFE_SetAdcCompCal ( struct tvafe_adc_comp_cal_s *adccalvalue );
     int AFE_GetYPbPrWSSinfo ( struct tvafe_comp_wss_s *wssinfo );
+    int AFE_EnableSearchStatus ( bool enable );
     int AFE_EnableSnowByConfig ( bool enable );
     unsigned int data_limit ( float data );
     void matrix_convert_yuv709_to_rgb ( unsigned int y, unsigned int u, unsigned int v, unsigned int *r, unsigned int *g, unsigned int *b );

@@ -2225,12 +2225,14 @@ int CTvScanner::FETypeHelperCB(int id, void *para, void *user) {
         tvin->Tvin_StopDecoder();
         tvin->VDIN_ClosePort();
         tvin->VDIN_OpenPort(tvin->Tvin_GetSourcePortBySourceInput(SOURCE_TV));
+        tvin->AFE_EnableSearchStatus(true);
         if (needVbiAssist())
             resetVBI();
     } else {
         if (needVbiAssist())
             stopVBI();
         tvin->Tvin_StopDecoder();
+        tvin->AFE_EnableSearchStatus(false);
         tvin->VDIN_ClosePort();
         //tvin->VDIN_OpenPort(tvin->Tvin_GetSourcePortBySourceInput(SOURCE_DTV));
         //tvin->VDIN_CloseModule();
