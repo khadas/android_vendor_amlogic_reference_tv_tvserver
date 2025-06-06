@@ -694,6 +694,7 @@ protected:
     bool mDTvSigStaus;//for dtv static frame func,default true
     bool mDLGStatus;
     int mGameStatus = 0;
+    bool mQmsPlus = false;
     //for DTV status detection
     volatile int tsplayerStatus;
 

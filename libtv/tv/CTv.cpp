@@ -2196,6 +2196,7 @@ int CTv::StopTvLock ( void )
         mChannelLastBlockState = BLOCK_STATE_NONE;
         mBlockStatusChanged = false;
         mGameStatus = MODE_OFF;
+        mQmsPlus = false;
         mpTvin->Resman_Release();
         LOGD("%s StopTvLock End SwitchSourceTime Time = %fs\n", __FUNCTION__,getUptimeSeconds());
         return 0;
@@ -3952,7 +3953,7 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
             }
         }
 
-        if (TV_GetVRREnable() && getVrrMode() != 0) {
+        if ((TV_GetVRREnable() && getVrrMode() != 0) || mQmsPlus) {
             LOGD("%s, change to PQ game!\n", __FUNCTION__);
             NewPictureMode = VPP_PICTURE_MODE_GAME;
         }
@@ -4107,6 +4108,10 @@ void CTv::onVdinSignalChange()
             } else if (TVIN_SIG_STATUS_STABLE == m_cur_sig_info.status) {
                 LOGD("%s: send QMS/QMS+ change event,qms_plus:%d, qms_en:%d, qms_fr:%d, qms_base_fr:%d, fps:%d!\n",
                     __FUNCTION__, qmsInfo.qms_plus_en, qmsInfo.qms_en, qmsInfo.qms_fr, qmsInfo.qms_base_fr, m_cur_sig_info.fps);
+
+
+                mQmsPlus = qmsInfo.qms_plus_en? true: false;
+                setPictureModeBySignal(PQ_MODE_SWITCH_TYPE_AUTO);
 
                 TvEvent::QMSEvent ev;
                 ev.qms_en = (int)qmsInfo.qms_en;
