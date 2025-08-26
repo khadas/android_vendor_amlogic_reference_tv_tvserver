@@ -3217,16 +3217,13 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
     int ret = -1;
 
 #ifdef SYSTEMCONTROL_AIDL
-    /*
-    vpp_picture_mode_t current_mode = tvGetPQMode();
-    if ((current_mode != VPP_PICTURE_MODE_GAME  && current_mode != VPP_PICTURE_MODE_MONITOR) &&
-        (!gameStatus && !pcStatus)) {
-        LOGD("%s: current_mode:%d, needn't set vdin\n", __FUNCTION__, (int)current_mode);
-        return 0;
+    if (gameStatus) {
+        tvsetAudioParam(31,1,0,0);
+    } else {
+        tvsetAudioParam(31,0,0,0);
     }
-    */
-#endif
-
+    return 0;
+#else
     int needMute = 0;
     char value[PROPERTY_VALUE_MAX];
     if (property_get("vendor.tv.black_time", value, NULL) > 0) {
@@ -3265,6 +3262,7 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
              MnoNeedAutoSwitchToMonitorMode = false;
          }
     }
+#endif
 
     return ret;
 }
@@ -3944,10 +3942,7 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
         }
 
         if (NewPictureMode != VPP_PICTURE_MODE_MAX) {
-#ifndef SYSTEMCONTROL_AIDL
-            ret = CVpp::getInstance()->SetPQMode(NewPictureMode, m_source_input, m_cur_sig_info.fmt,
-                                                 m_cur_sig_info.trans_fmt, INDEX_2D, 1, switchType);
-#else
+#ifdef SYSTEMCONTROL_AIDL
             int pc_status = 0;
             int game_status = 0;
             if (NewPictureMode == VPP_PICTURE_MODE_GAME) {
@@ -3956,14 +3951,16 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
                 pc_status = 1;
             }
             setAutoPcGameState(pc_status, game_status);
-            //Tv_SetVdinForPQ(pc_status, game_status, PQ_MODE_SWITCH_TYPE_AUTO);
+#else
+        ret = CVpp::getInstance()->SetPQMode(NewPictureMode, m_source_input, m_cur_sig_info.fmt,
+                                             m_cur_sig_info.trans_fmt, INDEX_2D, 1, switchType);
+        //set audio pqmode for game && reset for other pqmode
+        if (NewPictureMode == VPP_PICTURE_MODE_GAME) {
+            tvsetAudioParam(31,1,0,0);
+        } else {
+            tvsetAudioParam(31,0,0,0);
+        }
 #endif
-            //set audio pqmode for game && reset for other pqmode
-            if (NewPictureMode == VPP_PICTURE_MODE_GAME) {
-                tvsetAudioParam(31,1,0,0);
-            } else {
-                tvsetAudioParam(31,0,0,0);
-            }
         }
     }else {
         LOGD("%s, PQ mode set by user!\n", __FUNCTION__);
