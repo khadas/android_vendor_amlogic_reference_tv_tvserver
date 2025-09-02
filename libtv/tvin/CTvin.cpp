@@ -386,6 +386,11 @@ int CTvin::VDIN_ClosePort()
 
     if (!mPortOpened) {
         LOGD ( "%s, port has closed!", __FUNCTION__);
+        if (mDecoderStarted) {
+            LOGE ( "%s, decoder status error,reset!", __FUNCTION__);
+            VDIN_StopDec();
+            mDecoderStarted = false;
+        }
         return 1;
     }
 
