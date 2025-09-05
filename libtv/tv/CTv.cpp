@@ -3222,6 +3222,7 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
     } else {
         tvsetAudioParam(31,0,0,0);
     }
+    getDlgControl();
     return 0;
 #else
     int needMute = 0;
@@ -3251,6 +3252,7 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
     if (gameStatus != MODE_STABLE) {
         mGameStatus = gameStatus;
         ret = mpTvin->VDIN_SetGameMode((pq_status_update_e)gameStatus);
+        getDlgControl();
     }
 
     if (autoSwitchFlag == PQ_MODE_SWITCH_TYPE_INIT) {
