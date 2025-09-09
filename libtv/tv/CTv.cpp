@@ -3614,7 +3614,8 @@ int CTv::LoadEdidData(int isNeedBlackScreen, int isDolbyVisionEnable, int isDlgV
          __FUNCTION__,isNeedBlackScreen,isDolbyVisionEnable,isDlgVisionEnable);
     int ret = -1;
 
-    if (isNeedBlackScreen  == 1) {
+    if (isNeedBlackScreen  == 1 &&
+        (CTvin::Tvin_SourceInputToSourceInputType(m_source_input) == SOURCE_TYPE_HDMI )) {
         ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
         mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
         mpTvin->Tvin_StopDecoder();
