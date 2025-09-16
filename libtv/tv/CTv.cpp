@@ -2393,6 +2393,8 @@ int CTv::SetSourceSwitchInputLocked(tv_source_input_t virtual_input, tv_source_i
             }
             m_sig_spdif_nums = 0;
         }
+
+        tvSetCurrentSourceInfo(m_source_input, TVIN_SIG_FMT_NULL, TVIN_TFMT_2D, 0);
     }
 
     if (source_input == SOURCE_SPDIF) { //audio only in spdif source
