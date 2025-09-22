@@ -55,6 +55,7 @@
 #define CODEC_MM_CMA_LOW_ONE_INSTANCE (120) // support only one instance
 #define HDMIN_BUFFER_SIZE_LIMIT (290)//buffer size for hdmin 4k
 #define HDMIN_BUFFER_SIZE_LIMIT_LOW (89)//buffer size for hdmin 1080P
+#define HDMIN_BUFFER_SIZE_DPSS (170)//buffer size for hdmin + dpss
 #define ATV_BUFFER_SIZE_LIMIT_2 (120)//buffer size for atv
 #define ATV_BUFFER_SIZE_LIMIT_1 (77)//buffer size for atv
 #define DI_BACKEND_KEEP_SIZE   (7*4)
@@ -442,6 +443,8 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
         char value[PROPERTY_VALUE_MAX] = {0};
         int try_count = 0;
         int is_di_backend = 0;
+        char vfm_map[1024]= {0};
+        char *dpss = NULL;
         memset(&res_status, 0, sizeof(res_status));
         res_status.k = RESMAN_ID_CODEC_MM;
         res_status.v.query.type = RESMAN_TYPE_CODEC_MM;
@@ -491,6 +494,13 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
         }
         if (is_di_backend && !switch_source_one_instance)
             vdin_mm_size -= DI_BACKEND_KEEP_SIZE;//when di enable backend, switch atv channel, di doesn't release buffer.
+
+        if (tvReadSysfs(SYS_VFM_MAP_PATH, vfm_map) >= 0)
+            dpss = strstr(vfm_map,"dpss");
+        if (dpss) {
+            vdin_mm_size = HDMIN_BUFFER_SIZE_DPSS;
+            LOGI("hdmin dpss\n");
+        }
         if (property_get("vendor.media.vdin.vdin_mm_size", value, NULL) > 0)
             vdin_mm_size = atoi(value);
         memcpy(res_status.v.query.name, "vdin", 4);
