@@ -197,9 +197,19 @@ int CTvDatabase::importXmlToDB(const char *xmlPath)
     exeSql("delete from region_table");
 
     XMLDocument myDocument;
-    myDocument.LoadFile(xmlPath);
+    tinyxml2::XMLError rc = myDocument.LoadFile(xmlPath);
+    if (rc != tinyxml2::XML_SUCCESS) {
+        LOGE("importXmlToDB: LoadFile('%s') failed: %s (err=%d, line=%d)",
+             xmlPath, myDocument.ErrorStr(), rc, myDocument.ErrorLineNum());
+        return -1;
+    }
 
     XMLElement *RootElement = myDocument.RootElement();
+    if (!RootElement) {
+        LOGE("importXmlToDB: RootElement() is null for '%s'", xmlPath);
+        return -1;
+    }
+
     beginTransaction();//-----------------------------------------------
     //list-->entry
     for (XMLElement *channel_list_element = RootElement->FirstChildElement("channel_list"); channel_list_element != NULL; channel_list_element = channel_list_element->NextSiblingElement("channel_list")) {
