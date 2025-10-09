@@ -4919,7 +4919,7 @@ void CTv::ScreenColorChange(int color) {
                 ScreenColorControl(true,VIDEO_LAYER_COLOR_SHOW_ONCE);
             }
         } else if (SOURCE_TYPE_DTV == input) {
-            if (mBlockState == BLOCK_STATE_BLOCKED) {
+            if (mBlockState == BLOCK_STATE_BLOCKED || mChannelBlockState == BLOCK_STATE_BLOCKED) {
                 ScreenColorControl(true,VIDEO_LAYER_COLOR_SHOW_ALWAYES);
             } else if  (m_cur_sig_info.status != TVIN_SIG_STATUS_STABLE) {
                 ScreenColorControl(true,VIDEO_LAYER_COLOR_SHOW_ONCE);
