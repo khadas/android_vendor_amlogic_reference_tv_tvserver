@@ -2450,7 +2450,7 @@ int CTvin::SwitchPort (tvin_port_t source_port )
     ret = Tvin_StopDecoder();
     if (ret < 0) {
         LOGW ( "%s,stop decoder failed.", __FUNCTION__);
-        return -1;
+        //return -1;
     }
 
     VDIN_ClosePort();
@@ -2470,8 +2470,8 @@ int CTvin::Tvin_StopDecoder()
 {
     if (!mDecoderStarted)
         return 1;
-
-    if ( VDIN_StopDec() >= 0 ) {
+    //-1 mean decoder not opened,need rest mDecoderStarted
+    if ( VDIN_StopDec() >= -1 ) {
         LOGD ( "StopDecoder ok!" );
         mDecoderStarted = false;
         return 0;
