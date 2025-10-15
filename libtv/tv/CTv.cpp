@@ -230,11 +230,11 @@ void CTv::onEvent ( const CTvEas::EasEvent &ev )
 
 void CTv::onEvent ( const CFrontEnd::FEEvent &ev )
 {
-    LOGD ( "%s, FE event type = %d tvaction=%x", __FUNCTION__, ev.mCurSigStaus, mTvAction);
+    LOGD ( "%s, FE event type = %d tvaction=%x", __FUNCTION__, ev.mCurSigStatus, mTvAction);
     if (mTvAction & TV_ACTION_SCANNING) return;
 
 
-    if ( ev.mCurSigStaus == CFrontEnd::FEEvent::EVENT_FE_HAS_SIG ) {
+    if ( ev.mCurSigStatus == CFrontEnd::FEEvent::EVENT_FE_HAS_SIG ) {
         LOGD("onEvent fe lock, Tsplayer Status:[%d]", tsplayerStatus);
         if (/*m_source_input == SOURCE_TV || */m_source_input == SOURCE_DTV && (mTvAction & TV_ACTION_PLAYING)) {//atv and other tvin source    not to use it, and if not playing, not use have sig
             mDTvSigStaus = true;
@@ -270,7 +270,7 @@ void CTv::onEvent ( const CFrontEnd::FEEvent &ev )
                 mAv.EnableVideoNow(false);
             }
         }
-    } else if ( ev.mCurSigStaus == CFrontEnd::FEEvent::EVENT_FE_NO_SIG ) {
+    } else if ( ev.mCurSigStatus == CFrontEnd::FEEvent::EVENT_FE_NO_SIG ) {
         LOGD("onEvent fe unlock");
         setFEStatus(0);
         if (propertyGetBool("vendor.tv.dtv.tsplayer.enable", false)) {
@@ -300,10 +300,18 @@ void CTv::onEvent ( const CFrontEnd::FEEvent &ev )
             ev.mReserved = 0;
             sendTvEvent ( ev );
         }
-    } else if (ev.mCurSigStaus == CFrontEnd::FEEvent::EVENT_VLFE_HAS_SIG) {
+    } else if (ev.mCurSigStatus == CFrontEnd::FEEvent::EVENT_VLFE_HAS_SIG) {
         LOGD("onEvent vlfe lock");
-    } else if (ev.mCurSigStaus == CFrontEnd::FEEvent::EVENT_VLFE_NO_SIG) {
+        TvEvent::FrontendEvent ev;
+        ev.mStatus = TvEvent::FrontendEvent::EVENT_VLFE_MTS_CHANGE;
+        sendTvEvent ( ev );
+    } else if (ev.mCurSigStatus == CFrontEnd::FEEvent::EVENT_VLFE_NO_SIG) {
         LOGD("onEvent vlfe unlock");
+    } else if (ev.mCurSigStatus == CFrontEnd::FEEvent::EVENT_VLFE_MTS_CHANGE) {
+        LOGD("onEvent vlfe mts change");
+        TvEvent::FrontendEvent ev;
+        ev.mStatus = TvEvent::FrontendEvent::EVENT_VLFE_MTS_CHANGE;
+        sendTvEvent ( ev );
     }
 }
 

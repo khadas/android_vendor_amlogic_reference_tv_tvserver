@@ -287,6 +287,7 @@ namespace  TvEvent {
         static const int EVENT_FE_HAS_SIG = 0x01;
         static const int EVENT_FE_NO_SIG = 0x02;
         static const int EVENT_FE_INIT = 0x03;
+        static const int EVENT_VLFE_MTS_CHANGE = 0x04;
 
         int mStatus;
         int mFrequency;

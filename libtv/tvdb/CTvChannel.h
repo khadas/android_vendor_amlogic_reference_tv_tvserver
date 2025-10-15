@@ -26,7 +26,8 @@ enum {
 	TV_FE_HAS_SYNC	= 0x08,   /* found sync bytes  */
 	TV_FE_HAS_LOCK	= 0x10,   /* everything's working... */
 	TV_FE_TIMEDOUT	= 0x20,   /* no lock within the last ~2 seconds */
-	TV_FE_REINIT	= 0x40    /* frontend was reinitialized,  */
+	TV_FE_REINIT	= 0x40,    /* frontend was reinitialized,  */
+	TV_FE_MTS_CHANGE  = 0x80 /* BTSC/A2/NICAM input change, */
 };			  /* application is recommended to reset */
 //end
 

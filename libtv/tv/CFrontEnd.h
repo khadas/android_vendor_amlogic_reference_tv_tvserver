@@ -162,16 +162,17 @@ public:
         static const int EVENT_VLFE_HAS_SIG = 0x04;
         static const int EVENT_VLFE_NO_SIG = 0x05;
         static const int EVENT_VLFE_INIT = 0x06;
+        static const int EVENT_VLFE_MTS_CHANGE = 0x07;
 
         FEEvent(): CTvEv(CTvEv::TV_EVENT_SIGNAL_DETECT)
         {
-            mCurSigStaus = 0;
+            mCurSigStatus = 0;
             mCurFreq = 0;
         }
         ~FEEvent()
         {
         }
-        int mCurSigStaus;
+        int mCurSigStatus;
         int mCurFreq;
     };
 

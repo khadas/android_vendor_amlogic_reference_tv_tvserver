@@ -24,7 +24,6 @@
 
 #ifdef SYSTEMCONTROL_AIDL
 #include <SystemControlClient.h>
-#
 #else
 #include <systemcontrol/SystemControlClient.h>
 #endif

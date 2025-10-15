@@ -590,11 +590,11 @@ void CFrontEnd::dmd_fend_callback(long dev_no __unused, int event_type __unused,
 
     LOGD("fend callback: status[0x%x]\n", evt->status);
     if (evt->status &  TV_FE_HAS_LOCK) {
-        pFront->mCurSigEv.mCurSigStaus = FEEvent::EVENT_FE_HAS_SIG;
+        pFront->mCurSigEv.mCurSigStatus = FEEvent::EVENT_FE_HAS_SIG;
         pFront->mCurSigEv.mCurFreq = evt->parameters.frequency;
         pFront->mpObserver->onEvent(pFront->mCurSigEv);
     } else if (evt->status & TV_FE_TIMEDOUT) {
-        pFront->mCurSigEv.mCurSigStaus = FEEvent::EVENT_FE_NO_SIG;
+        pFront->mCurSigEv.mCurSigStatus = FEEvent::EVENT_FE_NO_SIG;
         pFront->mCurSigEv.mCurFreq = evt->parameters.frequency;
         pFront->mpObserver->onEvent(pFront->mCurSigEv);
     }
@@ -620,11 +620,15 @@ void CFrontEnd::v4l2_fend_callback(long dev_no __unused, int event_type __unused
 
     LOGD("vlfend callback: status[0x%x]\n", evt->status);
     if (evt->status &  TV_FE_HAS_LOCK) {
-        pFront->mCurSigEv.mCurSigStaus = FEEvent::EVENT_VLFE_HAS_SIG;
+        pFront->mCurSigEv.mCurSigStatus = FEEvent::EVENT_VLFE_HAS_SIG;
         pFront->mCurSigEv.mCurFreq = evt->parameters.frequency;
         pFront->mpObserver->onEvent(pFront->mCurSigEv);
     } else if (evt->status & TV_FE_TIMEDOUT) {
-        pFront->mCurSigEv.mCurSigStaus = FEEvent::EVENT_VLFE_NO_SIG;
+        pFront->mCurSigEv.mCurSigStatus = FEEvent::EVENT_VLFE_NO_SIG;
+        pFront->mCurSigEv.mCurFreq = evt->parameters.frequency;
+        pFront->mpObserver->onEvent(pFront->mCurSigEv);
+    } else if (TV_FE_MTS_CHANGE) {
+        pFront->mCurSigEv.mCurSigStatus = FEEvent::EVENT_VLFE_MTS_CHANGE;
         pFront->mCurSigEv.mCurFreq = evt->parameters.frequency;
         pFront->mpObserver->onEvent(pFront->mCurSigEv);
     }
@@ -1033,11 +1037,11 @@ int CFrontEnd::checkStatusOnce()
     AM_FEND_GetStatus(mFrontDevID, &status);
     LOGD("%s,get status = %x", __FUNCTION__, status);
     if (status &  TV_FE_HAS_LOCK) {
-        mCurSigEv.mCurSigStaus = FEEvent::EVENT_FE_HAS_SIG;
+        mCurSigEv.mCurSigStatus = FEEvent::EVENT_FE_HAS_SIG;
         mCurSigEv.mCurFreq = 0;
         mpObserver->onEvent(mCurSigEv);
     } else if (status & TV_FE_TIMEDOUT) {
-        mCurSigEv.mCurSigStaus = FEEvent::EVENT_FE_NO_SIG;
+        mCurSigEv.mCurSigStatus = FEEvent::EVENT_FE_NO_SIG;
         mCurSigEv.mCurFreq = 0;
         mpObserver->onEvent(mCurSigEv);
     }
