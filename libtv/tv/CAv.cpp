@@ -1696,8 +1696,22 @@ void CAv::av_evt_callback_tsplayer(void *user_data, am_tsplayer_event *event)
         case AM_TSPLAYER_EVENT_TYPE_DECODER_DATA_LOSS:
             LOGD("event type demod data loss");
             if ((feState & TV_FE_HAS_LOCK) == TV_FE_HAS_LOCK) {
+                bool scambled = false;
+
+#ifdef SUPPORT_ADTV
+                if (pAv->mSession != INVALID_PLAYER_HDLE) {
+                    dmx_es_output_stat status;
+                    AmTsPlayer_getParams(pAv->mSession, AM_TSPLAYER_KEY_GET_DMX_ES_OUTPUT_STATUS, &status);
+                    LOGD("status.video_es_stat = %#x", __FUNCTION__, status.video_es_stat);
+                    if (status.video_es_stat & 0x4 || status.video_es_stat& 0x8) {
+                        LOGD("scambled channel");
+                        scambled = true;
+                    }
+                }
+#endif
+
                 pAv->check_scramble_time++;
-                if (pAv->check_scramble_time >= 3) {
+                if (pAv->check_scramble_time >= 3 || scambled) {
                     pAv->mCurAvEvent.type = AVEvent::EVENT_AV_SCAMBLED;
                     pAv->mCurAvEvent.param = (long)event->type;
                     pAv->mpObserver->onEvent(pAv->mCurAvEvent);
