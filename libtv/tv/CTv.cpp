@@ -2149,12 +2149,12 @@ int CTv::StopTvLock ( void )
 
         /* release ATV/DTV early */
         mFrontDev->setMode(TV_FE_AUTO);
-        mFrontDev->Close();
         tryReleasePlayer(false, m_source_input);
         stopPlaying(false);
 
         //stop scan  if scanning
         stopScan();
+        mFrontDev->Close();
         //close snow for atv
         if (needSnowEffect()) {
             SetSnowShowEnable( false );
