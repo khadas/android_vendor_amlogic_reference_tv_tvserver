@@ -3271,6 +3271,8 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
         tvsetAudioParam(31,0,0,0);
     }
 
+    SetGameMemcByGame();
+
     if (autoSwitchFlag == PQ_MODE_SWITCH_TYPE_INIT) {
          MnoNeedAutoSwitchToMonitorMode = false;
      } else {
@@ -3400,6 +3402,44 @@ int CTv::GetAmdvEnable()
         amdvEnableState = false;
             }
     return amdvEnableState;
+}
+
+void CTv::SetGameMemcEnable(tv_source_input_t source, int mode)
+{
+    LOGD("%s: source[%d], enable[%d]\n", __FUNCTION__, source, mode);
+
+    tv_source_input_type_t type = CTvin::Tvin_SourceInputToSourceInputType(source);
+    if (type != SOURCE_TYPE_HDMI) {
+        return;
+    }
+
+    SSMSaveGameMemcEnable(source, mode);
+    if (source != m_source_input) {
+        LOGD("%s: not current source[%d], only save status\n", __FUNCTION__, m_source_input);
+        return;
+    }
+
+    mpTvin->VDIN_SetGameMemcMode(mode);
+}
+
+void CTv::SetGameMemcByGame()
+{
+
+    tv_source_input_type_t type = CTvin::Tvin_SourceInputToSourceInputType(m_source_input);
+    if (type  != SOURCE_TYPE_HDMI) {
+        return;
+    }
+
+    int frcStatus = SSMReadGameMemcEnable(m_source_input);
+
+    LOGD("%s: source[%d], Game enable[%d], frc enable[%d]\n", __FUNCTION__, m_source_input, mGameStatus, frcStatus);
+
+    int enable = 0;
+    if (mGameStatus && frcStatus) {
+        enable = 1;
+    }
+
+    mpTvin->VDIN_SetGameMemcMode(enable);
 }
 
 int CTv::TV_SetVRREnable (bool enable)
@@ -4738,6 +4778,7 @@ void CTv::InitRequestList()
     mRequestList["HDMI.SetSpecialHdmiColorRangeMode"] = SET_SPECIAL_HDMI_COLOR_RANGE_MODE;
     mRequestList["HDMI.GetSpecialHdmiColorRangeMode"] = GET_SPECIAL_HDMI_COLOR_RANGE_MODE;
     mRequestList["HDMI.GetFrLimit"] = GET_HDMI_FR_LIMIT;
+    mRequestList["HDMI.SetHdmiGameMemcMode"] = SET_HDMI_GAME_MEMC_MODE;
 
     mRequestListInited = true;
     LOGD("%s,end!", __FUNCTION__);
@@ -4900,6 +4941,12 @@ std::string CTv::request(const std::string& resource, const std::string& paras)
                 ret[sizeof(ret) -1] = '\0';
                 return std::string(ret);
                 }
+            case SET_HDMI_GAME_MEMC_MODE: {
+                int source = paramGetInt(paras.c_str(), NULL, "source", 0);
+                int mode = paramGetInt(paras.c_str(), NULL, "mode", 0);
+                SetGameMemcEnable((tv_source_input_t)source, mode);
+                return std::string("{\"ret\":0}");
+            }
              default:
                 break;
         }

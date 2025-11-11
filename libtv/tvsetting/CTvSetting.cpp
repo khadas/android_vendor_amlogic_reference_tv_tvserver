@@ -1338,6 +1338,54 @@ int SSMReadDLGEnable(int8_t *enable)
     return ret;
 }
 
+int SSMSaveGameMemcEnable(tv_source_input_t source, int8_t enable)
+{
+    int tmp_val = enable;
+    int tmp_ret = 0;
+    switch (source) {
+        case SOURCE_HDMI1:
+            tmp_ret = TVSSMWriteNTypes(CUSTOMER_DATA_POS_HDMI1_GAME_MEMC_START, 1, tmp_val);
+            break;
+        case SOURCE_HDMI2 :
+            tmp_ret = TVSSMWriteNTypes(CUSTOMER_DATA_POS_HDMI2_GAME_MEMC_START, 1, tmp_val);
+            break;
+        case SOURCE_HDMI3 :
+            tmp_ret = TVSSMWriteNTypes(CUSTOMER_DATA_POS_HDMI3_GAME_MEMC_START, 1, tmp_val);
+            break;
+        case SOURCE_HDMI4:
+            tmp_ret = TVSSMWriteNTypes(CUSTOMER_DATA_POS_HDMI4_GAME_MEMC_START, 1, tmp_val);
+            break;
+        default:
+            break;
+    }
+    return tmp_ret;
+}
+
+int SSMReadGameMemcEnable(tv_source_input_t source)
+
+{
+    int tmp_val = 0;
+    int tmp_ret = 0;
+    switch (source) {
+        case SOURCE_HDMI1:
+            tmp_ret = TVSSMReadNTypes(CUSTOMER_DATA_POS_HDMI1_GAME_MEMC_START, 1, &tmp_val);
+            break;
+        case SOURCE_HDMI2 :
+            tmp_ret = TVSSMReadNTypes(CUSTOMER_DATA_POS_HDMI2_GAME_MEMC_START, 1, &tmp_val);
+            break;
+        case SOURCE_HDMI3 :
+            tmp_ret = TVSSMReadNTypes(CUSTOMER_DATA_POS_HDMI3_GAME_MEMC_START, 1, &tmp_val);
+            break;
+        case SOURCE_HDMI4:
+            tmp_ret = TVSSMReadNTypes(CUSTOMER_DATA_POS_HDMI4_GAME_MEMC_START, 1, &tmp_val);
+            break;
+        default:
+            tmp_val = 0;
+            break;
+    }
+    return tmp_val;
+}
+
 int SSMSaveVRREnable(int8_t enable)
 {
     int tmp_val = enable;
@@ -1345,7 +1393,6 @@ int SSMSaveVRREnable(int8_t enable)
 }
 
 int SSMReadVRREnable(int8_t *enable)
-
 {
     int tmp_val = 0;
     int ret = 0;
@@ -1353,7 +1400,6 @@ int SSMReadVRREnable(int8_t *enable)
     *enable = tmp_val;
 
     return ret;
-
 }
 
 int SSMSaveBlackoutEnable(int8_t enable)

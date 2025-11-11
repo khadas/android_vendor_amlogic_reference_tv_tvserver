@@ -202,6 +202,8 @@ int SSMSaveChannelLockEnValue(int rw_val);
 int SSMReadChannelLockEnValue(void);
 int SSMSaveQMSEnable(int enable);
 int SSMReadQMSEnable(int *enable);
+int SSMSaveGameMemcEnable(tv_source_input_t source, int8_t enable);
+int SSMReadGameMemcEnable(tv_source_input_t source);
 
 #ifdef __cplusplus
 }

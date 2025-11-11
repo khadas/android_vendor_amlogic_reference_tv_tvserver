@@ -599,6 +599,8 @@ typedef struct vdin_qms_param_s {
 #define TVIN_IOC_S_PC_MODE          _IOW(TVIN_IOC_MAGIC, 0x50, unsigned int)
 //vdin get source option:
 #define TVIN_IOC_G_INPUT_TIMING     _IOR(TVIN_IOC_MAGIC, 0x52, struct tvin_format_s)
+#define TVIN_IOC_S_GAME_FRC_ON_OFF  _IOW(TVIN_IOC_MAGIC, 0x5a, unsigned int)
+
 // ***************************************************************************
 // *** add more **********************************************
 // ***************************************************************************
@@ -843,6 +845,7 @@ public:
     int VDIN_GetAllmInfo(tvin_latency_s *AllmInfo);
     int VDIN_SetGameMode(pq_status_update_e mode);
     int VDIN_SetMonitorMode(pq_status_update_e mode);
+    int VDIN_SetGameMemcMode(int mode);
     int VDIN_GetHdmiFormatInfo(tvin_format_s *sourceFormatInfo);
     bool Tvin_SupportResman();
     static void tvin_onResPreemptCallback(void* param);

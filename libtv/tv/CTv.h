@@ -242,6 +242,7 @@ enum {
     SET_SPECIAL_HDMI_COLOR_RANGE_MODE,
     GET_SPECIAL_HDMI_COLOR_RANGE_MODE,
     GET_HDMI_FR_LIMIT,
+    SET_HDMI_GAME_MEMC_MODE,
 };
 
 class CTvPlayer;
@@ -442,6 +443,8 @@ public:
     int SupportDlg(void);
     int TV_SetVRREnable (bool enable);
     int TV_GetVRREnable(void);
+    void SetGameMemcEnable(tv_source_input_t source, int mode);
+    void SetGameMemcByGame();
     int SupportQms(void);
     int TV_SetQMSEnable (int enable);
     int TV_GetQMSEnable(void);

@@ -2766,6 +2766,25 @@ int CTvin::VDIN_SetMonitorMode(pq_status_update_e mode)
     return ret;
 }
 
+int CTvin::VDIN_SetGameMemcMode(int mode)
+{
+    LOGD("%s: mode: %d!\n", __FUNCTION__, mode);
+
+    int ret = -1;
+    unsigned int status = 0;
+    if (mode) {
+        status = 1;
+    } else {
+        status = 0;
+    }
+    ret = VDIN_DeviceIOCtl(TVIN_IOC_S_GAME_FRC_ON_OFF, &status);
+    if (ret < 0) {
+        LOGE("%s failed, error(%s)!", __FUNCTION__, strerror(errno));
+    }
+
+    return ret;
+}
+
 int CTvin::VDIN_GetHdmiFormatInfo(tvin_format_s *sourceFormatInfo)
 {
     int ret = VDIN_DeviceIOCtl(TVIN_IOC_G_INPUT_TIMING, sourceFormatInfo);
