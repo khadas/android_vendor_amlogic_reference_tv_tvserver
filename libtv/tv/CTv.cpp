@@ -998,11 +998,8 @@ int CTv::stopScan()
     if (needSnowEffect()) {
         SetSnowShowEnable(false);
     }
-    if (getScreenColorSetting()) {
-        mAv.SetVideoScreenColor(VIDEO_LAYER_BLUE);
-    } else {
-        mAv.SetVideoScreenColor(VIDEO_LAYER_BLACK);
-    }
+    mAv.SetVideoScreenColor(VIDEO_LAYER_BLACK);
+
     mpTvin->AFE_EnableSearchStatus(false);
     //CVpp::getInstance()->VPP_setVideoColor(false);
     mpTvin->Tvin_StopDecoder();
@@ -1468,6 +1465,8 @@ int CTv::setFrontEnd ( const char *paras, bool force )
     }
     LOGD("%s: source_input_virtual[%d], mDTvSigStaus[%d], mNoneStaticChange[%d]",__FUNCTION__,
         m_source_input_virtual, mDTvSigStaus, mNoneStaticChange);
+
+    mAv.SetVideoScreenColor(VIDEO_LAYER_BLACK);
     if (SOURCE_ADTV == m_source_input_virtual && getScreenStaticFrameEnable() && mDTvSigStaus
         && !isChannelBlockStatusChanged() && !mNoneStaticChange) {
         LOGD("%s: current source[%d], set static frame",__FUNCTION__,m_source_input);
