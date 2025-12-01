@@ -3511,7 +3511,11 @@ int CTv::TV_SetQMSEnable (int enable) {
         int dlgEmableState = Tv_GetDLGEnable();
         ret = LoadEdidData(1,amdvEnableState,dlgEmableState);
     } else {
-        mpTvin->Tvin_StopDecoder();
+        if (CTvin::Tvin_SourceInputToSourceInputType(m_source_input) == SOURCE_TYPE_HDMI) {
+            ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+            mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
+            mpTvin->Tvin_StopDecoder();
+        }
         if (mIsLoadEdidWithPort) {
             for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
                 mHDMIRxManager.HdmiRxEdidUpdateWithPort(i);
