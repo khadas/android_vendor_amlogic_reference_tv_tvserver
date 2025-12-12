@@ -3265,6 +3265,12 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
         getDlgControl();
     }
 
+    if (gameStatus == MODE_ON) {
+        tvsetAudioParam(31,1,0,0);
+    } else {
+        tvsetAudioParam(31,0,0,0);
+    }
+
     if (autoSwitchFlag == PQ_MODE_SWITCH_TYPE_INIT) {
          MnoNeedAutoSwitchToMonitorMode = false;
      } else {
@@ -3907,10 +3913,12 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
     LOGD("%s: allm_mode is %d, it_content is %d, cn_type is %d, fmm_flag is %d!\n", __FUNCTION__, allmInfo.allm_mode,
                                allmInfo.it_content, allmInfo.cn_type, allmInfo.fmm_flag);
 
-    tvsetFilmMakerFlag((int)allmInfo.fmm_flag);
+    bool filmFlag = (allmInfo.fmm_flag || (allmInfo.it_content && allmInfo.cn_type == CINEMA));
+    tvsetFilmMakerFlag((int)filmFlag);
 
     if (!MnoNeedAutoSwitchToMonitorMode) {
         LOGD("%s, PQ mode set by signal!\n", __FUNCTION__);
+/*
         vpp_picture_mode_t NewPictureMode = VPP_PICTURE_MODE_MAX;
 
         if (mAllmModeCfg && allmInfo.allm_mode) {//allm mode
@@ -3952,22 +3960,41 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
                 NewPictureMode = VPP_PICTURE_MODE_MAX;
             }
         }
+*/
 
-        if ((TV_GetVRREnable() && getVrrMode() != 0) || mQmsPlus) {
-            LOGD("%s, change to PQ game!\n", __FUNCTION__);
-            NewPictureMode = VPP_PICTURE_MODE_GAME;
+        int pc_status = 0;
+        int game_status = 0;
+        if (mAllmModeCfg && allmInfo.allm_mode) {
+            game_status = 1;
+            mAllmInfo = true;
         }
-
-        if (NewPictureMode != VPP_PICTURE_MODE_MAX) {
-#ifdef SYSTEMCONTROL_AIDL
-            int pc_status = 0;
-            int game_status = 0;
-            if (NewPictureMode == VPP_PICTURE_MODE_GAME) {
+        if (mItcontentModeCfg && allmInfo.it_content) {
+            if (allmInfo.cn_type == GAME) {
+                LOGD("%s: game fmt, autoswitch to game mode!\n", __FUNCTION__);
                 game_status = 1;
-            } else if (NewPictureMode == VPP_PICTURE_MODE_MONITOR) {
+                mAllmInfo = true;
+            } else {//Graphics/photo/cinema
+                LOGD("%s:vesa fmt, autoswitch to monitor mode!\n", __FUNCTION__);
                 pc_status = 1;
             }
-            setAutoPcGameState(pc_status, game_status);
+        }
+        if (mDviModeCfg && m_cur_sig_info.is_dvi) {//dvi
+            LOGD("%s: DVI fmt, autoswitch to monitor mode!\n", __FUNCTION__);
+            pc_status = 1;
+        }
+
+        if ((TV_GetVRREnable() && getVrrMode() != 0) || mQmsPlus) {
+            LOGD("%s, VRR/QMS+ change to game!\n", __FUNCTION__);
+            //NewPictureMode = VPP_PICTURE_MODE_GAME;
+            game_status = 1;
+        }
+
+        setAutoPcGameState(pc_status, game_status);
+
+/*
+        if (NewPictureMode != VPP_PICTURE_MODE_MAX) {
+#ifdef SYSTEMCONTROL_AIDL
+
 #else
         ret = CVpp::getInstance()->SetPQMode(NewPictureMode, m_source_input, m_cur_sig_info.fmt,
                                              m_cur_sig_info.trans_fmt, INDEX_2D, 1, switchType);
@@ -3979,6 +4006,8 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
         }
 #endif
         }
+*/
+
     }else {
         LOGD("%s, PQ mode set by user!\n", __FUNCTION__);
         ret = 0;

@@ -1571,7 +1571,13 @@ int setAutoPcGameState(bool auto_pc, bool auto_game)
 {
     int s32Ret = -1;
 #ifndef SYSTEMCONTROL_AIDL
-    LOGD("%s: only pqserver need", __FUNCTION__);
+        const sp<SystemControlClient> &sws = getSystemControlService();
+        if (sws != nullptr) {
+            s32Ret = sws->setAutoPcGameState(auto_pc, auto_game);
+            LOGD("%s: auto_pc:%d, auto_game:%d, ret:%d", __FUNCTION__,
+                auto_pc, auto_game, s32Ret);
+            return s32Ret;
+        }
 #else
     pqctrlClient = getPQControlService();
     if (pqctrlClient) {
