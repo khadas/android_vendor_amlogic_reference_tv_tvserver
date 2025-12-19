@@ -23,34 +23,48 @@
 
 CHDMIRxManager::CHDMIRxManager()
 {
-
+    RX_OpenModule();
 }
 
 CHDMIRxManager::~CHDMIRxManager()
 {
+    RX_CloseModule();
 }
 
-int CHDMIRxManager::HdmiRxEdidUpdate()
+int CHDMIRxManager::RX_OpenModule()
 {
-    int m_hdmi_fd = -1;
-    m_hdmi_fd = open(CS_HDMIRX_DEV_PATH, O_RDWR);
+    m_hdmi_fd = open ( CS_HDMIRX_DEV_PATH, O_RDWR );
     if (m_hdmi_fd < 0) {
         LOGE("%s, Open file %s error: (%s)!\n", __FUNCTION__, CS_HDMIRX_DEV_PATH, strerror ( errno ));
         return -1;
     }
+
+    LOGD ( "Open %s succeed！ fd = [%d]", CS_HDMIRX_DEV_PATH, m_hdmi_fd);
+    return m_hdmi_fd;
+}
+
+int CHDMIRxManager::RX_CloseModule()
+{
+    if (m_hdmi_fd != -1) {
+        close(m_hdmi_fd);
+        m_hdmi_fd = -1;
+    }
+    return m_hdmi_fd;
+}
+
+int CHDMIRxManager::HdmiRxEdidUpdate()
+{
+    if (m_hdmi_fd == -1) {
+        RX_OpenModule();
+    }
     ioctl(m_hdmi_fd, HDMI_IOC_EDID_UPDATE, 1);
-    close(m_hdmi_fd);
-    m_hdmi_fd = -1;
     return 0;
 }
 
 int CHDMIRxManager::HdmiRxEdidUpdateWithPort(int port)
 {
-    int m_hdmi_fd = -1;
-    m_hdmi_fd = open(CS_HDMIRX_DEV_PATH, O_RDWR);
-    if (m_hdmi_fd < 0) {
-        LOGE("%s, Open file %s error: (%s)!\n", __FUNCTION__, CS_HDMIRX_DEV_PATH, strerror ( errno ));
-        return -1;
+    if (m_hdmi_fd == -1) {
+        RX_OpenModule();
     }
 
     LOGD("%s, port is %d!\n", __FUNCTION__, port);
@@ -59,41 +73,31 @@ int CHDMIRxManager::HdmiRxEdidUpdateWithPort(int port)
     if (tmp_ret < 0) {
         LOGE("%s, port:%d, error: (%s)!\n", __FUNCTION__, port, strerror ( errno ));
     }
-    close(m_hdmi_fd);
-    m_hdmi_fd = -1;
+
     return 0;
 }
 
 int CHDMIRxManager::HdmiRxHdcpVerSwitch(tv_hdmi_hdcp_version_t version)
 {
-    int m_hdmi_fd = -1;
-    m_hdmi_fd = open(CS_HDMIRX_DEV_PATH, O_RDWR);
-    if (m_hdmi_fd < 0) {
-        LOGE("%s, Open file %s error: (%s)!\n", __FUNCTION__, CS_HDMIRX_DEV_PATH, strerror ( errno ));
-        return -1;
+    if (m_hdmi_fd == -1) {
+        RX_OpenModule();
     }
+
     if (HDMI_HDCP_VER_14 == version) {
         ioctl(m_hdmi_fd, HDMI_IOC_HDCP22_FORCE14, NULL);
     } else if (HDMI_HDCP_VER_22 == version) {
         ioctl(m_hdmi_fd, HDMI_IOC_HDCP22_AUTO, NULL);
     } else {
-        close(m_hdmi_fd);
-        m_hdmi_fd = -1;
         return -1;
     }
-    close(m_hdmi_fd);
-    m_hdmi_fd = -1;
+
     return 0;
 }
 
 int CHDMIRxManager::HdmiRxHdcpOnOff(tv_hdmi_hdcpkey_enable_t flag)
 {
-    int m_hdmi_fd = -1;
-
-    m_hdmi_fd = open(CS_HDMIRX_DEV_PATH, O_RDWR);
-    if (m_hdmi_fd < 0) {
-        LOGE("%s, Open file %s error: (%s)!\n", __FUNCTION__, CS_HDMIRX_DEV_PATH, strerror ( errno ));
-        return -1;
+    if (m_hdmi_fd == -1) {
+        RX_OpenModule();
     }
 
     if (hdcpkey_enable == flag) {
@@ -101,30 +105,19 @@ int CHDMIRxManager::HdmiRxHdcpOnOff(tv_hdmi_hdcpkey_enable_t flag)
     }else if (hdcpkey_disable == flag) {
         ioctl(m_hdmi_fd, HDMI_IOC_HDCP_OFF, NULL);
     }else {
-        close(m_hdmi_fd);
         return -1;
     }
-
-    close(m_hdmi_fd);
-    m_hdmi_fd = -1;
 
     return 0;
 }
 
 int CHDMIRxManager::GetHdmiHdcpKeyKsvInfo(struct _hdcp_ksv *msg)
 {
-    int m_hdmi_fd = -1;
-
-    m_hdmi_fd = open(CS_HDMIRX_DEV_PATH, O_RDWR);
-    if (m_hdmi_fd < 0) {
-        LOGE("%s, Open file %s error: (%s)!\n", __FUNCTION__, CS_HDMIRX_DEV_PATH, strerror ( errno ));
-        return -1;
+    if (m_hdmi_fd == -1) {
+        RX_OpenModule();
     }
 
     ioctl(m_hdmi_fd, HDMI_IOC_HDCP_GET_KSV, msg);
-
-    close(m_hdmi_fd);
-    m_hdmi_fd = -1;
 
     return 0;
 }
@@ -167,4 +160,25 @@ int CHDMIRxManager::SetHdmiPortCecPhysicAddr()
     }
     return 0;
 }
+
+int CHDMIRxManager::HdmiRxGetFrLimit()
+{
+    if (m_hdmi_fd < 0) {
+        RX_OpenModule();
+    }
+
+    int ret = 0;
+
+    unsigned char limit = 0;
+    int tmp_ret = ioctl(m_hdmi_fd, HDMI_IOC_GET_FR_LIMIT, &limit);
+    if (tmp_ret < 0) {
+        LOGE("%s, error: (%s)!\n", __FUNCTION__, strerror ( errno ));
+        return ret;
+    }
+
+    ret = static_cast<int>(limit);
+    LOGD("%s, limited:[%d].\n", __FUNCTION__, ret);
+    return ret;
+}
+
 

@@ -21,10 +21,10 @@
 #define HDMI_IOC_PC_MODE_OFF	_IO(HDMI_IOC_MAGIC, 0x05)
 #define HDMI_IOC_HDCP22_AUTO	_IO(HDMI_IOC_MAGIC, 0x06)
 #define HDMI_IOC_HDCP22_FORCE14 _IO(HDMI_IOC_MAGIC, 0x07)
-
 #define HDMI_IOC_HDCP_GET_KSV _IOR(HDMI_IOC_MAGIC, 0x09, struct _hdcp_ksv)
+#define HDMI_IOC_EDID_UPDATE_WITH_PORT _IOW(HDMI_IOC_MAGIC, 0x13, unsigned char)
+#define HDMI_IOC_GET_FR_LIMIT	_IOR(HDMI_IOC_MAGIC, 0x1c, unsigned char)
 
-#define HDMI_IOC_EDID_UPDATE_WITH_PORT  _IOW(HDMI_IOC_MAGIC, 0x13, unsigned char)
 
 #define CS_HDMIRX_DEV_PATH         "/dev/hdmirx0"
 #define HDMIRX0_DEBUG_PATH         "/sys/class/hdmirx/hdmirx0/debug"
@@ -47,6 +47,13 @@ class CHDMIRxManager {
         int GetHdmiHdcpKeyKsvInfo(struct _hdcp_ksv *msg);
         int CalHdmiPortCecPhysicAddr();
         int SetHdmiPortCecPhysicAddr();
+        int HdmiRxGetFrLimit();
+
+    private:
+        int RX_OpenModule();
+        int RX_CloseModule();
+        int m_hdmi_fd = -1;
+
 };
 
 #endif/*_C_HDMI_RX_MANAGER_H_*/

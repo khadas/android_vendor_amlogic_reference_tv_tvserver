@@ -4739,6 +4739,7 @@ void CTv::InitRequestList()
     mRequestList["Get.SupportQms"] = GET_SUPPORT_QMS;
     mRequestList["HDMI.SetSpecialHdmiColorRangeMode"] = SET_SPECIAL_HDMI_COLOR_RANGE_MODE;
     mRequestList["HDMI.GetSpecialHdmiColorRangeMode"] = GET_SPECIAL_HDMI_COLOR_RANGE_MODE;
+    mRequestList["HDMI.GetFrLimit"] = GET_HDMI_FR_LIMIT;
 
     mRequestListInited = true;
     LOGD("%s,end!", __FUNCTION__);
@@ -4891,6 +4892,13 @@ std::string CTv::request(const std::string& resource, const std::string& paras)
                 int mode = GetSpecialHdmiColorRangeMode((tv_source_input_t)source);
                 char ret[32];
                 snprintf(ret, sizeof(ret), "{\"ret\":0,\"mode\":%d}",mode);
+                ret[sizeof(ret) -1] = '\0';
+                return std::string(ret);
+                }
+            case GET_HDMI_FR_LIMIT: {
+                char ret[32];
+                snprintf(ret, sizeof(ret), "{\"ret\":0,\"limit\":%d}",
+                    mHDMIRxManager.HdmiRxGetFrLimit());
                 ret[sizeof(ret) -1] = '\0';
                 return std::string(ret);
                 }
