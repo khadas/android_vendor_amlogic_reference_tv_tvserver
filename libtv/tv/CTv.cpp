@@ -4076,7 +4076,6 @@ void CTv::onVdinSignalChange()
                     && (m_cur_sig_info.fps != frqSignalInfo.fps)) {
                     LOGD("%s: m_cur_sig_info.fps is %d, frqSignalInfo.fps is %d !\n", __FUNCTION__,
                     m_cur_sig_info.fps, frqSignalInfo.fps);
-                    if ( (100 == frqSignalInfo.fps) || (120 == frqSignalInfo.fps) ) {
                         LOGD("%s: send fps change event!\n", __FUNCTION__);
                         m_cur_sig_info.fps = frqSignalInfo.fps;
                         TvEvent::SignalInfoEvent ev;
@@ -4085,7 +4084,6 @@ void CTv::onVdinSignalChange()
                         ev.mStatus = m_cur_sig_info.status;
                         ev.mReserved = m_cur_sig_info.fps;
                         sendTvEvent ( ev );
-                    }
                 }
             } else {
                     LOGD("%s: no need do any thing for VS_FRQ change!\n", __FUNCTION__);
