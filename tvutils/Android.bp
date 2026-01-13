@@ -29,7 +29,7 @@ cc_library_static {
         "CFile.cpp",
         "CTvLog.cpp",
         "CMsgQueue.cpp",
-        "CSqlite.cpp",
+        "CTvSqlite.cpp",
         "serial_base.cpp",
         "serial_operate.cpp",
         "tvutils.cpp",
@@ -40,7 +40,6 @@ cc_library_static {
     ],
 
     include_dirs: [
-        "vendor/amlogic/common/frameworks/services",
         "vendor/amlogic/common/interfaces/droidaudio/default/libdroidaudioclient",
         //"frameworks/native/libs/binder/include",
         "external/jsoncpp/include",
@@ -53,13 +52,10 @@ cc_library_static {
         "vendor.amlogic.hardware.systemcontrol@1.1",
         "libsystemcontrolservice",
         "libdroidaudioclient",
-        "libpqcontrol",
         "liblog",
         "libbinder",
         "libsqlite",
         "libbinder_ndk",
-        "libdroidpqclient",
-        "vendor.amlogic.hardware.pqserver-V1-ndk",
     ],
 
     static_libs: ["libjsoncpp"],

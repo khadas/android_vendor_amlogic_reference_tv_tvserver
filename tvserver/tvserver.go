@@ -61,6 +61,7 @@ func tvserver_common_DefaultsFactory() (android.Module) {
             Shared_libs []string
             Vintf_fragments []string
             Cflags []string
+            Include_dirs  []string
         }
         p := &props{}
 
@@ -75,8 +76,15 @@ func tvserver_common_DefaultsFactory() (android.Module) {
         if IntPlatformVndkVersion > 34 {
             fmt.Println("tvserver: systemcontrol use aidl")
             p.Shared_libs = append(p.Shared_libs, "vendor.amlogic.hardware.systemcontrol-V1-ndk")
+            p.Shared_libs = append(p.Shared_libs, "libpqctrl")
+            p.Shared_libs = append(p.Shared_libs, "libdroidpqclient")
+            p.Shared_libs = append(p.Shared_libs, "vendor.amlogic.hardware.pqserver-V1-ndk")
             p.Cflags = append(p.Cflags, "-DSYSTEMCONTROL_AIDL")
+        } else {
+            p.Shared_libs = append(p.Shared_libs, "libpqcontrol")
+            p.Include_dirs = append(p.Include_dirs, "vendor/amlogic/common/frameworks/services")
         }
+
         ctx.AppendProperties(p)
     })
 

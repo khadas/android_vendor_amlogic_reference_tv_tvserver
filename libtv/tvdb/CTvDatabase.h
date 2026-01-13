@@ -19,7 +19,7 @@
 #include <log/log.h>
 #include <utils/Vector.h>
 #include <utils/RefBase.h>
-#include <CSqlite.h>
+#include <CTvSqlite.h>
 
 #include "CTvLog.h"
 
@@ -28,7 +28,7 @@
 #define CTV_DATABASE_DEFAULT_XML_1        "/mnt/vendor/odm_ext/etc/tvconfig/tv_default.xml"
 using namespace android;
 
-class CTvDatabase: public CSqlite {
+class CTvDatabase: public CTvSqlite {
 public:
     static const int DB_VERSION = 8;
     static const char *DB_VERSION_FIELD;

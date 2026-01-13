@@ -7,8 +7,8 @@
  * Description: header file
  */
 
-#if !defined(_CSQLITE_H_)
-#define _CSQLITE_H_
+#if !defined(_CTVSQLITE_H_)
+#define _CTVSQLITE_H_
 #include <unistd.h>
 #include <stdlib.h>
 #include <utils/String8.h>
@@ -16,7 +16,7 @@
 #include <utils/RefBase.h>
 #include <sqlite3.h>
 using namespace android;
-class CSqlite {
+class CTvSqlite {
 public:
     class Cursor {
     public:
@@ -155,8 +155,8 @@ public:
         bool mIsClosed;
     };
 public:
-    CSqlite();
-    virtual ~CSqlite();
+    CTvSqlite();
+    virtual ~CTvSqlite();
     int openDb(const char *path);
     int closeDb();
     void setHandle(sqlite3 *h);

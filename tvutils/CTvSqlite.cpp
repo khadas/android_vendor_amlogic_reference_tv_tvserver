@@ -8,19 +8,19 @@
  */
 
 #define LOG_TAG "tvserver"
-#define LOG_TV_TAG "CSqlite"
+#define LOG_TV_TAG "CTvSqlite"
 
-#include "include/CSqlite.h"
+#include "include/CTvSqlite.h"
 #include "include/CTvLog.h"
 
 using namespace android;
 
-CSqlite::CSqlite()
+CTvSqlite::CTvSqlite()
 {
     mHandle = NULL;
 }
 
-CSqlite::~CSqlite()
+CTvSqlite::~CTvSqlite()
 {
 #ifdef SUPPORT_ADTV
     if (mHandle != NULL) {
@@ -30,7 +30,7 @@ CSqlite::~CSqlite()
 #endif
 }
 
-bool CSqlite::integrityCheck()
+bool CTvSqlite::integrityCheck()
 {
 #ifdef SUPPORT_ADTV
     char *err;
@@ -45,7 +45,7 @@ bool CSqlite::integrityCheck()
     return true;
 }
 
-int CSqlite::sqlite3_exec_callback(void *data __unused, int nColumn, char **colValues __unused, char **colNames __unused)
+int CTvSqlite::sqlite3_exec_callback(void *data __unused, int nColumn, char **colValues __unused, char **colNames __unused)
 {
     LOGD("sqlite3_exec_callback, nums = %d", nColumn);
     //for (int i = 0; i < nColumn; i++) {
@@ -54,7 +54,7 @@ int CSqlite::sqlite3_exec_callback(void *data __unused, int nColumn, char **colV
     return 0;
 }
 
-int CSqlite::openDb(const char *path)
+int CTvSqlite::openDb(const char *path)
 {
 #ifdef SUPPORT_ADTV
     if (sqlite3_open(path, &mHandle) != SQLITE_OK) {
@@ -66,7 +66,7 @@ int CSqlite::openDb(const char *path)
     return 0;
 }
 
-int CSqlite::closeDb()
+int CTvSqlite::closeDb()
 {
     int rval = 0;
 #ifdef SUPPORT_ADTV
@@ -78,17 +78,17 @@ int CSqlite::closeDb()
     return rval;
 }
 
-void CSqlite::setHandle(sqlite3 *h)
+void CTvSqlite::setHandle(sqlite3 *h)
 {
     mHandle = h;
 }
 
-sqlite3 *CSqlite::getHandle()
+sqlite3 *CTvSqlite::getHandle()
 {
     return mHandle;
 }
 
-int CSqlite::select(const char *sql, CSqlite::Cursor &c)
+int CTvSqlite::select(const char *sql, CTvSqlite::Cursor &c)
 {
 #ifdef SUPPORT_ADTV
     int col, row;
@@ -112,11 +112,11 @@ int CSqlite::select(const char *sql, CSqlite::Cursor &c)
     return 0;
 }
 
-void CSqlite::insert()
+void CTvSqlite::insert()
 {
 }
 
-bool CSqlite::exeSql(const char *sql)
+bool CTvSqlite::exeSql(const char *sql)
 {
 #ifdef SUPPORT_ADTV
     char *errmsg;
@@ -132,30 +132,30 @@ bool CSqlite::exeSql(const char *sql)
     return true;
 }
 
-bool CSqlite::beginTransaction()
+bool CTvSqlite::beginTransaction()
 {
     return exeSql("begin;");
 }
 
-bool CSqlite::commitTransaction()
+bool CTvSqlite::commitTransaction()
 {
     return exeSql("commit;");
 }
 
-bool CSqlite::rollbackTransaction()
+bool CTvSqlite::rollbackTransaction()
 {
     return exeSql("rollback;");
 }
 
-void CSqlite::del()
+void CTvSqlite::del()
 {
 }
 
-void CSqlite::update()
+void CTvSqlite::update()
 {
 }
 
-void CSqlite::xxtable()
+void CTvSqlite::xxtable()
 {
 }
 

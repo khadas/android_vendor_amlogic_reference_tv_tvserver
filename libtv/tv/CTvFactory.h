@@ -17,6 +17,18 @@
 
 using namespace android;
 
+#ifdef SYSTEMCONTROL_AIDL
+    typedef enum vpp_color_temperature_mode_e {
+        VPP_COLOR_TEMPERATURE_MODE_COLD,
+        VPP_COLOR_TEMPERATURE_MODE_STANDARD,
+        VPP_COLOR_TEMPERATURE_MODE_WARM,
+        VPP_COLOR_TEMPERATURE_MODE_USER,
+        VPP_COLOR_TEMPERATURE_MODE_COLDER,
+        VPP_COLOR_TEMPERATURE_MODE_WARMER,
+        VPP_COLOR_TEMPERATURE_MODE_MAX,
+    } vpp_color_temperature_mode_t;
+#endif
+
 class CTvFactory {
 public:
     CTvFactory();
