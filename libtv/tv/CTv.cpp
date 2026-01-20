@@ -3419,6 +3419,10 @@ void CTv::SetGameMemcEnable(tv_source_input_t source, int mode)
         return;
     }
 
+    ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+    mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
+    mpTvin->Tvin_StopDecoder();
+
     mpTvin->VDIN_SetGameMemcMode(mode);
 }
 
