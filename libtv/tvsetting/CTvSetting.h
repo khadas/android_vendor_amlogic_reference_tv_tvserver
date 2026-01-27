@@ -204,6 +204,8 @@ int SSMSaveQMSEnable(int enable);
 int SSMReadQMSEnable(int *enable);
 int SSMSaveGameMemcEnable(tv_source_input_t source, int8_t enable);
 int SSMReadGameMemcEnable(tv_source_input_t source);
+int SSMSaveAllmEnable(int enable);
+int SSMReadAllmEnable(int *enable);
 
 #ifdef __cplusplus
 }

@@ -2112,6 +2112,30 @@ tv_hdmi_port_id_t CTvin::Tvin_GetHdmiPortIDBySourceInput ( tv_source_input_t sou
     return portId;
 }
 
+tv_source_input_t CTvin::Tvin_GetHdmiSourceInputByUIPortID (tv_hdmi_port_id_t port )
+{
+    tv_source_input_t source = SOURCE_INVALID;
+    switch (port) {
+    case HDMI_PORT_1:
+        source = SOURCE_HDMI1;
+        break;
+    case HDMI_PORT_2:
+        source = SOURCE_HDMI2;
+        break;
+    case HDMI_PORT_3:
+        source = SOURCE_HDMI3;
+        break;
+    case HDMI_PORT_4:
+        source = SOURCE_HDMI4;
+        break;
+    default:
+        source = SOURCE_INVALID;
+        break;
+    }
+
+    return source;
+}
+
 tv_source_input_t CTvin::Tvin_PortToSourceInput ( tvin_port_t port )
 {
     for ( int i = SOURCE_TV; i < SOURCE_MAX; i++ ) {
@@ -2155,6 +2179,28 @@ unsigned int CTvin::Tvin_TransPortStringToValue(const char *port_str)
 void CTvin::Tvin_LoadSourceInputToPortMap()
 {
     const char *config_value = NULL;
+    if (module_sum_find_section(SECTION_SOURCE_INPUT_MAP)) {
+        LOGD ( "%s, use module ini setting", __FUNCTION__);
+        config_value = module_sum_get_str(SECTION_SOURCE_INPUT_MAP, CFG_TVCHANNEL_HDMI1, "");
+        mSourceInputToPortMap[SOURCE_HDMI1] = Tvin_TransPortStringToValue(config_value);
+        config_value = module_sum_get_str(SECTION_SOURCE_INPUT_MAP, CFG_TVCHANNEL_HDMI2, "");
+        mSourceInputToPortMap[SOURCE_HDMI2] = Tvin_TransPortStringToValue(config_value);
+        config_value = module_sum_get_str(SECTION_SOURCE_INPUT_MAP, CFG_TVCHANNEL_HDMI3, "");
+        mSourceInputToPortMap[SOURCE_HDMI3] = Tvin_TransPortStringToValue(config_value);
+        config_value = module_sum_get_str(SECTION_SOURCE_INPUT_MAP, CFG_TVCHANNEL_HDMI4, "");
+        mSourceInputToPortMap[SOURCE_HDMI4] = Tvin_TransPortStringToValue(config_value);
+    } else {
+        LOGD ( "%s, use tvconfig ini setting", __FUNCTION__);
+        config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_HDMI1, "");
+        mSourceInputToPortMap[SOURCE_HDMI1] = Tvin_TransPortStringToValue(config_value);
+        config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_HDMI2, "");
+        mSourceInputToPortMap[SOURCE_HDMI2] = Tvin_TransPortStringToValue(config_value);
+        config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_HDMI3, "");
+        mSourceInputToPortMap[SOURCE_HDMI3] = Tvin_TransPortStringToValue(config_value);
+        config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_HDMI4, "");
+        mSourceInputToPortMap[SOURCE_HDMI4] = Tvin_TransPortStringToValue(config_value);
+    }
+
     config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_ATV, "TVIN_PORT_CVBS3");
     mSourceInputToPortMap[SOURCE_TV] = Tvin_TransPortStringToValue(config_value);
     config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_AV1, "TVIN_PORT_CVBS1");
@@ -2165,14 +2211,6 @@ void CTvin::Tvin_LoadSourceInputToPortMap()
     mSourceInputToPortMap[SOURCE_YPBPR1] = Tvin_TransPortStringToValue(config_value);
     config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_YPBPR2, "TVIN_PORT_COMP1");
     mSourceInputToPortMap[SOURCE_YPBPR2] = Tvin_TransPortStringToValue(config_value);
-    config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_HDMI1, "");
-    mSourceInputToPortMap[SOURCE_HDMI1] = Tvin_TransPortStringToValue(config_value);
-    config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_HDMI2, "");
-    mSourceInputToPortMap[SOURCE_HDMI2] = Tvin_TransPortStringToValue(config_value);
-    config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_HDMI3, "");
-    mSourceInputToPortMap[SOURCE_HDMI3] = Tvin_TransPortStringToValue(config_value);
-    config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_HDMI4, "");
-    mSourceInputToPortMap[SOURCE_HDMI4] = Tvin_TransPortStringToValue(config_value);
     config_value = config_get_str(CFG_SECTION_SRC_INPUT, CFG_TVCHANNEL_VGA, "TVIN_PORT_VGA0");
     mSourceInputToPortMap[SOURCE_VGA] = Tvin_TransPortStringToValue(config_value);
     mSourceInputToPortMap[SOURCE_MPEG] = TVIN_PORT_MPEG0;

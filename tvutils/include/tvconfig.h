@@ -10,6 +10,8 @@
 #ifndef __TVCONFIG_API_H__
 #define __TVCONFIG_API_H__
 
+#include <string>
+
 #define CC_CFG_KEY_STR_MAX_LEN                  (128)
 #define CC_CFG_VALUE_STR_MAX_LEN                (512)
 
@@ -125,9 +127,6 @@
 #define FRONTEND_TS_SOURCE                      "frontend.ts.source"
 #define FRONTEND_DTV_DEVICE                     "frontend.dtv.device"
 
-//for model_sum.jni
-#define TVCONFIG_PATH                         "TVCONFIG_PATH"
-
 extern int tv_config_load(const char *file_name);
 extern int tv_config_unload();
 extern int tv_config_save();
@@ -140,10 +139,21 @@ extern int config_set_int(const char *section, const char *key, const int value)
 extern float config_get_float(const char *section, const char *key, const float def_value);
 extern int config_set_float(const char *section, const char *key, const int value);
 
+//module_sum.ini
+#define SECTION_TVCONFIG                       "TV_CONFIG"
+#define SECTION_EDID                           "EDID"
+#define SECTION_SOURCE_INPUT_MAP               "SOURCE_INPUT_MAP"
 
+#define KEY_TVCONFIG_PATH                      "TVCONFIG_PATH"
+#define KEY_DEFAULT_EDID_VERSION               "DEFAULT_EDID_VERSION"
+#define KEY_EDID_FILE_PATH                     "EDID_FILE_PATH"
+
+extern bool gMpDefaultJni;
+extern std::string gMpModuleName;
 extern int module_sum_load(const char *file_name);
 extern int module_sum_unload();
 extern const char *module_sum_get_str(const char *section, const char *key, const char *def_value);
+extern bool module_sum_find_section(const char *section);
 
 
 #endif //__TVCONFIG_API_H__

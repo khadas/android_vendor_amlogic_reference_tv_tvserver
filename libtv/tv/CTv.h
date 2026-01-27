@@ -53,7 +53,7 @@ using namespace android;
 
 static const char *TV_CONFIG_FILE_PATH_0 = "odm/etc/tvconfig/tvconfig.conf";
 static const char *TV_CONFIG_FILE_PATH_1 = "/mnt/vendor/odm_ext/etc/tvconfig/tvconfig.conf";
-static const char *TV_MODEL_SUM_FILE_PATH = "/mnt/vendor/odm_ext/etc/tvconfig/model/model_sum.ini";
+static const char *TV_MODEL_SUM_FILE_PATH = "/mnt/vendor/odm_ext/etc/tvconfig/model/";
 
 #if ANDROID_PLATFORM_SDK_VERSION >= 28
 static const char *TV_DB_PATH = "/mnt/vendor/param/dtv.db";
@@ -75,6 +75,7 @@ static const char *TV_DB_PATH = "/param/dtv.db";
 #define VRR_FUNC_CTRL_PATH    "/sys/class/hdmirx/hdmirx0/vrr_func_ctrl"
 #define DLG_FUNC_PATH         "/sys/class/display/cap"
 #define QMS_FUNC_CTRL_PATH    "/sys/class/hdmirx/hdmirx0/qms_func_ctrl"
+#define ALLM_FUNC_CTRL_PATH   "/sys/class/hdmirx/hdmirx0/allm_func_ctrl"
 
 
 #define PROP_DLG_STATUS "persist.vendor.sys.display.dlg"
@@ -243,6 +244,10 @@ enum {
     GET_SPECIAL_HDMI_COLOR_RANGE_MODE,
     GET_HDMI_FR_LIMIT,
     SET_HDMI_GAME_MEMC_MODE,
+    GET_IS_SUPPORT_AV,
+    SET_TV_ALLMENABLE,
+    GET_TV_ALLMENABLE,
+    RESET_TV_SETTING,
 };
 
 class CTvPlayer;
@@ -405,6 +410,7 @@ public:
     int setFEStatus(int value);
     //SSM
     virtual int Tv_SSMFacRestoreDefaultSetting();
+    int resetDisplaySetting();
     int StartHeadSetDetect();
     virtual void onHeadSetDetect(int state, int para);
 
@@ -448,6 +454,8 @@ public:
     int SupportQms(void);
     int TV_SetQMSEnable (int enable);
     int TV_GetQMSEnable(void);
+    int TV_SetAllmEnable (int enable);
+    int TV_GetAllmEnable(void);
     int SetVRRStatusBySignal(void);
     int SetHdmiColorRangeMode(tvin_color_range_t range_mode);
     int SetSpecialHdmiColorRangeMode(tv_source_input_t source_input, tvin_color_range_t range_mode);
@@ -492,6 +500,8 @@ public:
     int ScreenColorControl(bool color, int freq);
     int IsSupportPIP();
     void sendQmsEvent(void);
+
+    int IsSupportAv();
 private:
     int SendCmdToOffBoardFBCExternalDac(int, int);
     int KillMediaServerClient();

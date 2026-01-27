@@ -547,6 +547,17 @@ void DroidTvServiceIntf::onTvEvent(const CTvEv &ev)
          break;
     }
 
+    case CTvEv::TV_EVENT_ALLM: {
+        TvEvent::AllmEvent *pEv = (TvEvent::AllmEvent *)(&ev);
+        TvHidlParcel hidlParcel;
+        hidlParcel.msgType = ALLM_EVENT_CALLBACK;
+        hidlParcel.bodyInt.resize(2);
+        hidlParcel.bodyInt[0] = pEv->allmEnable;
+        hidlParcel.bodyInt[1] = pEv->reserved;
+        mNotifyListener->onEvent(hidlParcel);
+        break;
+    }
+
     default:
         break;
     }

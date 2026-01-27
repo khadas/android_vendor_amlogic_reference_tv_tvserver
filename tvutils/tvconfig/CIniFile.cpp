@@ -254,6 +254,14 @@ float CIniFile::GetFloat(const char *section, const char *key, float def_value)
     return def_value;
 }
 
+bool CIniFile::FindFection(const char *section)
+{
+    SECTION *pSec = getSection(section);
+    if (pSec == NULL)
+        return false;
+    else return true;
+}
+
 LINE_TYPE CIniFile::getLineType(char *Str)
 {
     LINE_TYPE type = LINE_TYPE_COMMENT;

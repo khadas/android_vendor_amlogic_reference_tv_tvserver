@@ -39,7 +39,7 @@ int CHDMIRxManager::RX_OpenModule()
         return -1;
     }
 
-    LOGD ( "Open %s succeed！ fd = [%d]", CS_HDMIRX_DEV_PATH, m_hdmi_fd);
+    LOGD ( "Open %s succeed! fd = [%d]", CS_HDMIRX_DEV_PATH, m_hdmi_fd);
     return m_hdmi_fd;
 }
 

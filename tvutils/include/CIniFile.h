@@ -54,6 +54,7 @@ public:
     int GetInt(const char *section, const char *key, int def_value);
     float GetFloat(const char *section, const char *key, float def_value);
     int SetFloat(const char *section, const char *key, float value);
+    bool FindFection(const char *section);
 
 private:
     LINE_TYPE getLineType(char *Str);

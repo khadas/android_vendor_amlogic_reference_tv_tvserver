@@ -1443,10 +1443,14 @@ int SSMLoadHDMIEdidData(bool isLoadDvEdid , bool isLoadDLGEdid, bool isLoadQMSEd
 int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLoadQMSEdid) {
     int ret = 0;
     int isCheckBinFileBySource = config_get_int(CFG_SECTION_HDMI, TV_CONFIG_HDMI_EDID_BIN_CHECKSOURCE_EN, 0);
-    const char *edidDirPath = config_get_str(CFG_SECTION_HDMI, CFG_HDMI_EDID_FILE_PATH, "/mnt/vendor/odm_ext/etc/tvconfig/hdmi");
+    std::string edidDirPath = module_sum_get_str(gMpDefaultJni ? gMpModuleName.c_str() : SECTION_EDID, KEY_EDID_FILE_PATH, "");
+    if (edidDirPath.empty()) {
+        LOGD("%s not found edidDirPath in ini,use tvconfig setting!\n", __FUNCTION__);
+        edidDirPath = config_get_str(CFG_SECTION_HDMI, CFG_HDMI_EDID_FILE_PATH, "/mnt/vendor/odm_ext/etc/tvconfig/hdmi");
+    }
+    LOGD("%s, edidDirPath[%s]!\n", __FUNCTION__, edidDirPath.c_str());
     const char *subString = "21";
-    bool support21Edid = hasFileWithSubstring(edidDirPath, subString);
-
+    bool support21Edid = hasFileWithSubstring(edidDirPath.c_str(), subString);
     char fileSuffix_14[32] = {0};
     char fileSuffix_20[32] = {0};
     char fileSuffix_21[32] = {0};
@@ -1474,11 +1478,12 @@ int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLo
     }
     */
 
-    LOGD("%s: support21Edid[%d], 1.4 edid suffix:[%s], 2.0 edid suffix:[%s]， 2.1 edid suffix:[%s]\n",
+    LOGD("%s: support21Edid[%d], 1.4 edid suffix:[%s], 2.0 edid suffix:[%s], 2.1 edid suffix:[%s]\n",
         __FUNCTION__, support21Edid, fileSuffix_14, fileSuffix_20, fileSuffix_21);
 
-    for (int portId = 1; portId < 5; portId++) {
-
+    for (int source = SOURCE_HDMI1; source <= SOURCE_HDMI4; source++) {
+        int portId = CTvin::Tvin_GetHdmiPortIDBySourceInput((tv_source_input_t)source);
+        int binPort = source - 4;
         int edidSize14 = 0;
         int edidSize20 = 0;
         int edidSize21 = 0;
@@ -1487,19 +1492,19 @@ int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLo
         char edid21FilePath[100] = {0};
 
         //The order of Edid data is 1.4 2.1 2.0
-        LOGD("%s: port[%d], load EDID!\n", __FUNCTION__, portId);
+        LOGD("%s: source[%d], port[%d], load [por_%d.bin] EDID!\n", __FUNCTION__,source, portId, binPort);
         if (isCheckBinFileBySource) {
             for (int edidNum = 1; edidNum < 4; edidNum++) {
                 if (edidNum%3 == 1) {
-                    sprintf(edid14FilePath, "%s/port%d_14%s.bin", edidDirPath, portId, fileSuffix_14);
+                    sprintf(edid14FilePath, "%s/port%d_14%s.bin", edidDirPath.c_str(), binPort, fileSuffix_14);
                 } else if (edidNum%3 == 2) {
                     if (isLoadDLGEdid && !support21Edid) {
-                        sprintf(edid20FilePath, "%s/port%d%s.bin", edidDirPath, portId, fileSuffix_20);
+                        sprintf(edid20FilePath, "%s/port%d%s.bin", edidDirPath.c_str(), binPort, fileSuffix_20);
                     } else {
-                        sprintf(edid20FilePath, "%s/port%d_20%s.bin", edidDirPath, portId, fileSuffix_20);
+                        sprintf(edid20FilePath, "%s/port%d_20%s.bin", edidDirPath.c_str(), binPort, fileSuffix_20);
                     }
                 } else {
-                    sprintf(edid21FilePath, "%s/port%d_21%s.bin", edidDirPath, portId, fileSuffix_21);
+                    sprintf(edid21FilePath, "%s/port%d_21%s.bin", edidDirPath.c_str(), binPort, fileSuffix_21);
                 }
             }
         } else {
@@ -1518,7 +1523,7 @@ int SSMLoadHDMIEdidDataWithPort(bool isLoadDvEdid, bool isLoadDLGEdid, bool isLo
         edidSize21 = getEdidFileSize(edid21FilePath);
 
         if (edidSize14 == -1 || edidSize21 == -1) {
-            LOGD("%s: port:%d, edid bin no exist, return!\n", __FUNCTION__, portId);
+            LOGD("%s: port[%d].bin, edid bin no exist, return!\n", __FUNCTION__, binPort);
             continue;
         }
 

@@ -1604,6 +1604,7 @@ tv_hdmi_edid_version_t SSMReadHDMIEdidVersion(tv_hdmi_port_id_t port)
             tmp_val = 0;
             break;
     }
+    LOGD("%s port:%d, version:%d!\n", __FUNCTION__, (int)port, tmp_val);
 
     if ((tmp_ret < HDMI_EDID_VER_14) || (tmp_val >= HDMI_EDID_VER_MAX)) {
         LOGD("%s failed!\n", __FUNCTION__);
@@ -1740,6 +1741,22 @@ int SSMReadQMSEnable(int *enable)
     int tmp_val = 0;
     int ret = 0;
     ret = TVSSMReadNTypes(CUSTOMER_DATA_POS_HDMI_QMS_ENABLE_START, 1, &tmp_val);
+    *enable = tmp_val;
+
+    return ret;
+}
+
+int SSMSaveAllmEnable(int enable)
+{
+    int tmp_val = enable;
+    return TVSSMWriteNTypes(CUSTOMER_DATA_POS_ALLM_EN_START, 1, tmp_val);
+}
+
+int SSMReadAllmEnable(int *enable)
+{
+    int tmp_val = 0;
+    int ret = 0;
+    ret = TVSSMReadNTypes(CUSTOMER_DATA_POS_ALLM_EN_START, 1, &tmp_val);
     *enable = tmp_val;
 
     return ret;

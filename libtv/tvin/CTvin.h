@@ -882,6 +882,7 @@ public:
     static tvin_port_t Tvin_GetSourcePortBySourceInput ( tv_source_input_t source_input );
     static tv_hdmi_port_id_t Tvin_GetHdmiPortIDBySourceInput ( tv_source_input_t source_input );
     static unsigned int Tvin_TransPortStringToValue(const char *port_str);
+    static tv_source_input_t Tvin_GetHdmiSourceInputByUIPortID (tv_hdmi_port_id_t port );
     static void Tvin_LoadSourceInputToPortMap();
     static int Tvin_GetSourcePortByCECPhysicalAddress(int physical_addr);
     static tv_audio_in_source_type_t Tvin_GetAudioInSourceType ( tv_source_input_t source_input );

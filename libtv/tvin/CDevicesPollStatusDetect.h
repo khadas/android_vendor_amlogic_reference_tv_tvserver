@@ -57,6 +57,7 @@ public:
     int GetSourceConnectStatus(tv_source_input_t source_input);
     int SourceInputMaptoChipHdmiPort(tv_source_input_t source_input);
     tv_source_input_t ChipHdmiPortMaptoSourceInput(int port);
+    bool getAvSupport();
 
     class ISourceConnectObserver {
     public:
@@ -85,5 +86,6 @@ private:
     CFile mVppPollFile;
     struct report_data_s m_avin_status[2];
     int m_hdmi_status;
+    bool mSupportAv = true;
 };
 #endif

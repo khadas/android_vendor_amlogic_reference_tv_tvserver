@@ -1588,3 +1588,16 @@ int setAutoPcGameState(bool auto_pc, bool auto_game)
 #endif
     return s32Ret;
 }
+
+int resetTvserverSetting(int value)
+{
+#ifdef SYSTEMCONTROL_AIDL
+    const sp<SystemControlClient> &sws = getSystemControlService();
+    if (sws != nullptr) {
+        sws->resetTvserverSetting(value);
+    } else {
+        LOGD("%s: getSystemControlService error ", __FUNCTION__);
+    }
+#endif
+    return 0;
+}

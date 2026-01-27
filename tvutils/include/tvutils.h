@@ -115,7 +115,7 @@ int getKernelMajorVersion(void);
 int getKernelMinorVersion(void);
 bool hasFileWithSubstring(const std::string& directory, const std::string& substring);
 int setAutoPcGameState(bool auto_pc, bool auto_game);
-
+int resetTvserverSetting(int value);
 
 //add for PQ
 int tvLoadPQSettings(source_input_param_t source_input_param);

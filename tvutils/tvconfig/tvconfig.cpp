@@ -91,6 +91,9 @@ int config_set_float(const char *section, const char *key, const int value)
 /*===================================== laod module_sum.jni =======================*/
 static char mpModelFilePath[256] = {0};
 static CIniFile *pModelFile = NULL;
+
+std::string gMpModuleName;
+bool gMpDefaultJni = false;
 int module_sum_load(const char *file_name)
 {
     if (pModelFile != NULL)
@@ -113,6 +116,14 @@ int module_sum_unload()
     if (pModelFile != NULL)
         delete pModelFile;
     return 0;
+}
+
+bool module_sum_find_section(const char *section)
+{
+    if (pModelFile != NULL)
+        return pModelFile->FindFection(section);
+    else
+        return false;
 }
 
 const char *module_sum_get_str(const char *section, const char *key, const char *def_value)

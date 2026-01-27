@@ -45,7 +45,11 @@ CDevicesPollStatusDetect::CDevicesPollStatusDetect()
         m_event.data.fd = mAvinDetectFile.getFd();
         m_event.events = EPOLLIN | EPOLLET;
         mEpoll.add(mAvinDetectFile.getFd(), &m_event);
+    } else {
+        LOGD("can't open avin_detect");
+        mSupportAv = false;
     }
+
     //HDMI
     if (mHdmiDetectFile.openFile(HDMI_DETECT_PATH) > 0) {
         m_event.data.fd = mHdmiDetectFile.getFd();
@@ -160,6 +164,11 @@ tv_source_input_t CDevicesPollStatusDetect::ChipHdmiPortMaptoSourceInput(int por
         return CTvin::getInstance()->Tvin_PortToSourceInput(TVIN_PORT_HDMI0);
         break;
     }
+}
+
+bool CDevicesPollStatusDetect::getAvSupport()
+{
+    return mSupportAv;
 }
 
 int CDevicesPollStatusDetect::GetSourceConnectStatus(tv_source_input_t source_input)

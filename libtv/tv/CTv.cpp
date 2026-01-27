@@ -104,18 +104,25 @@ CTv::CTv():mTvDmx(0), mTvDmx1(1), mTvDmx2(2)
     mIsLoadEdidWithPort = false;
     mTvMsgQueue->startMsgQueue();
 
-    module_sum_load(TV_MODEL_SUM_FILE_PATH);
     char modelName[32] = {0};
     getProperty( "vendor.tv.model_name", modelName);
     LOGD("modelName:[%s]\n", modelName);
-    const char *tv_config_path = module_sum_get_str(modelName, TVCONFIG_PATH, TV_CONFIG_FILE_PATH_1);
-    LOGD("tv_config_path:[%s]\n", tv_config_path);
-    if (isFileExist(tv_config_path)) {
-        tv_config_load (tv_config_path);
+    gMpModuleName = modelName;
+
+    std::string base = TV_MODEL_SUM_FILE_PATH;
+    std::string iniFile  = base + "model_sum.ini";
+    module_sum_load(iniFile.c_str());
+    if (!gMpModuleName.empty() && module_sum_find_section(modelName)) {
+        gMpDefaultJni = true;
     } else {
-        LOGD("use default tv config!\n");
-        tv_config_load (TV_CONFIG_FILE_PATH_1);
+        LOGD("%s, not found model [%s] in model_sum.ini, use default project ini.\n", __FUNCTION__, gMpModuleName.c_str());
+        iniFile = base + std::string("Project_index_") + gMpModuleName + std::string(".ini");
+        module_sum_load(iniFile.c_str());
     }
+
+    std::string tv_config_path = module_sum_get_str(gMpDefaultJni ? gMpModuleName.c_str() : SECTION_TVCONFIG, KEY_TVCONFIG_PATH, TV_CONFIG_FILE_PATH_1);
+    LOGD("tvconfig path:%s", tv_config_path.c_str());
+    tv_config_load (tv_config_path.c_str());
 
     tv_scan_config_load(TV_SCAN_CONFIG_FILE_PATH_1);
     mFrontDev = CFrontEnd::getInstance();
@@ -3088,6 +3095,42 @@ int CTv::Tv_SSMFacRestoreDefaultSetting()
     MiscSSMFacRestoreDefault();
     return 0;
 }
+
+int CTv::resetDisplaySetting()
+{
+    int ret = -1;
+
+    resetTvserverSetting(1);
+
+    if ( CTvin::Tvin_SourceInputToSourceInputType(m_source_input) == SOURCE_TYPE_HDMI ) {
+        ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+        mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
+        mpTvin->Tvin_StopDecoder();
+
+        tvin_color_range_t mode = (tvin_color_range_t)GetHdmiColorRangeMode();
+        LOGD("%s:HdmiColorRange [%d] !\n",__FUNCTION__,mode);
+        if ((mode > TVIN_COLOR_RANGE_LIMIT) || (mode < TVIN_COLOR_RANGE_AUTO)) {
+            LOGE("%s HdmiColorRange error!\n", __FUNCTION__);
+            mode = TVIN_COLOR_RANGE_AUTO;
+        }
+        ret = mpTvin->VDIN_SetColorRangeMode(mode);
+    }
+
+    int allmEnable = 0;
+    SSMReadAllmEnable(&allmEnable);
+    LOGD("%s:Allm Enable status [%d] !\n",__FUNCTION__,allmEnable);
+
+    ret = tvWriteSysfs(ALLM_FUNC_CTRL_PATH, allmEnable );
+    if (mIsLoadEdidWithPort) {
+        for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
+            mHDMIRxManager.HdmiRxEdidUpdateWithPort(i);
+        }
+    } else {
+        mHDMIRxManager.HdmiRxEdidUpdate();
+    }
+
+    return ret;
+}
 /*********************** SSM  End **********************/
 
 //not in CTv, not use lock
@@ -3271,8 +3314,6 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
         tvsetAudioParam(31,0,0,0);
     }
 
-    SetGameMemcByGame();
-
     if (autoSwitchFlag == PQ_MODE_SWITCH_TYPE_INIT) {
          MnoNeedAutoSwitchToMonitorMode = false;
      } else {
@@ -3283,6 +3324,8 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
          }
     }
 #endif
+
+    SetGameMemcByGame();
 
     return ret;
 }
@@ -3540,7 +3583,7 @@ void CTv::sendQmsEvent(void)
             LOGD("%s: non-qms/qms+ signal,return!\n", __FUNCTION__);
             return;
         }
-        LOGD("%s: send QMS change event, new fps：%d!\n", __FUNCTION__, qmsInfo.qms_fr);
+        LOGD("%s: send QMS change event, new fps:%d!\n", __FUNCTION__, qmsInfo.qms_fr);
         TvEvent::QMSEvent ev;
         ev.qms_en = (int)qmsInfo.qms_en;
         ev.qms_fps = (int)qmsInfo.qms_fr;
@@ -3593,6 +3636,36 @@ int CTv::SupportQms()
     ret = config_get_int(CFG_SECTION_HDMI, CFG_HDMI_QMS_SUPPORT, 0);
     LOGD("%s:%d !\n",__FUNCTION__, ret);
     return ret;
+}
+
+int CTv::TV_SetAllmEnable (int enable) {
+    LOGD("%s: Set ALLM switch! enable = [%d]\n", __FUNCTION__, enable);
+
+    if ( CTvin::Tvin_SourceInputToSourceInputType(m_source_input) == SOURCE_TYPE_HDMI ) {
+        ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+        mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
+        mpTvin->Tvin_StopDecoder();
+    }
+
+    tvWriteSysfs(ALLM_FUNC_CTRL_PATH, (int)enable );
+    SSMSaveAllmEnable(int8_t(enable));
+    if (mIsLoadEdidWithPort) {
+        for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
+            mHDMIRxManager.HdmiRxEdidUpdateWithPort(i);
+        }
+    } else {
+        mHDMIRxManager.HdmiRxEdidUpdate();
+    }
+    LOGD("%s: Set ALLM success!\n", __FUNCTION__);
+
+    return 0;
+}
+
+int CTv::TV_GetAllmEnable(void) {
+    int allmEnable = 0;
+    SSMReadAllmEnable(&allmEnable);
+    LOGD("%s:Allm Enable status [%d] !\n",__FUNCTION__,allmEnable);
+    return allmEnable;
 }
 
 int CTv::Tv_SetWssStatus (int status)
@@ -3703,8 +3776,10 @@ int CTv::LoadEdidData(int isNeedBlackScreen, int isDolbyVisionEnable, int isDlgV
             LOGD("%s:init edid version & VRR status!\n", __FUNCTION__);
             char tmp[32] = {0};
             int EdidVersion = 0;
-            for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
-                EdidVersion |= (UiEdidVerConvertKernelEdidVer(SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i))<<(4*i-4));
+            for (int source = SOURCE_HDMI1; source <= SOURCE_HDMI4; source++) {
+                tv_hdmi_port_id_t portId = CTvin::Tvin_GetHdmiPortIDBySourceInput((tv_source_input_t)source);
+                LOGD("%s:source[%d](port:%d)\n", __FUNCTION__, source, portId);
+                EdidVersion |= (UiEdidVerConvertKernelEdidVer(SSMReadHDMIEdidVersion(portId)) <<(4*portId-4));
             }
             LOGD("%s:init edid version: 0x%x\n", __FUNCTION__, EdidVersion);
             sprintf(tmp, "%x", EdidVersion);
@@ -3758,9 +3833,12 @@ int CTv::SetHdmiEdidVersion(tv_hdmi_port_id_t port, tv_hdmi_edid_version_t versi
 {
     AutoMutex _l( mLock );
 
-    LOGD("%s: port: %d, curent source: %d, setVersion: %d.\n", __FUNCTION__, port, m_source_input, version);
+    tv_source_input_t source = CTvin::Tvin_GetHdmiSourceInputByUIPortID(port);
+    int portId = CTvin::Tvin_GetHdmiPortIDBySourceInput((tv_source_input_t)source);
+    LOGD("%s: UI port: %d, map port: %d, current source: %d, setVersion: %d.\n", __FUNCTION__,
+        port, portId, m_source_input, version);
+    tv_hdmi_edid_version_t currentVersion = SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)portId);
 
-    tv_hdmi_edid_version_t currentVersion = SSMReadHDMIEdidVersion(port);
     if (currentVersion != version) {
         mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
         ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
@@ -3772,33 +3850,14 @@ int CTv::SetHdmiEdidVersion(tv_hdmi_port_id_t port, tv_hdmi_edid_version_t versi
         for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
             setValue |= (UiEdidVerConvertKernelEdidVer(SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i))<<(4*i-4));
         }
-        setValue &=  (~(0xf << (4*port - 4)));
-        setValue |=  (setVersion << (4*port - 4));
+        setValue &=  (~(0xf << (4*portId - 4)));
+        setValue |=  (setVersion << (4*portId - 4));
         LOGD("%s: new all edid version: 0x%x\n", __FUNCTION__, setValue);
         sprintf(tmp, "%x", setValue);
         setBootEnv(UBOOTENV_EDID_VERSION, tmp);
         SSMSetHDMIEdidVersion(tmp);
-
-        //when change HDMI2.0 ,also change VRR status
-        /*if (TV_GetVRREnable()) {
-            vpp_picture_mode_t CurrentPQmode = tvGetPQMode();
-            if ( VPP_PICTURE_MODE_GAME ==CurrentPQmode) {
-                if ((0 == version) && mVrrStatus) {
-                    tvWriteSysfs(VRR_FUNC_CTRL_PATH, 0 );
-                    mVrrStatus = false;
-                   LOGD("%s: update VRR status:[%d]\n", __FUNCTION__, mVrrStatus);
-                } else if ((1 == version) && !mVrrStatus) {
-                    tvWriteSysfs(VRR_FUNC_CTRL_PATH, 1 );
-                    mVrrStatus = true;
-                    LOGD("%s: update VRR status:[%d]\n", __FUNCTION__, mVrrStatus);
-                } else {
-                    LOGD("%s: needn't update VRR", __FUNCTION__);
-                }
-            }
-        }*/
-
         if (mIsLoadEdidWithPort) {
-            mHDMIRxManager.HdmiRxEdidUpdateWithPort(port);
+            mHDMIRxManager.HdmiRxEdidUpdateWithPort(portId);
         } else {
             mHDMIRxManager.HdmiRxEdidUpdate();
         }
@@ -3814,8 +3873,10 @@ int CTv::GetHdmiEdidVersion(tv_hdmi_port_id_t port)
 {
     AutoMutex _l( mLock );
 
-    int value = SSMReadHDMIEdidVersion(port);
-    LOGD("%s: port = %d, version = %d\n", __FUNCTION__, port, value);
+    tv_source_input_t source = CTvin::Tvin_GetHdmiSourceInputByUIPortID(port);
+    tv_hdmi_port_id_t portId = CTvin::Tvin_GetHdmiPortIDBySourceInput(source);
+    int value = SSMReadHDMIEdidVersion(portId);
+    LOGD("%s: UI port = %d, map port = %d, version = %d\n", __FUNCTION__, port, portId, value);
     return value;
 }
 
@@ -3823,8 +3884,10 @@ int CTv::SaveHdmiEdidVersion(tv_hdmi_port_id_t port, tv_hdmi_edid_version_t vers
 {
     AutoMutex _l( mLock );
 
-    LOGD("%s: port = %d, version = %d\n", __FUNCTION__, port, version);
-    return SSMSaveHDMIEdidVersion(port, version);
+    tv_source_input_t source = CTvin::Tvin_GetHdmiSourceInputByUIPortID(port);
+    tv_hdmi_port_id_t portId = CTvin::Tvin_GetHdmiPortIDBySourceInput(source);
+    LOGD("%s: UI port = %d, map port = %d, version = %d\n", __FUNCTION__, port, portId, version);
+    return SSMSaveHDMIEdidVersion(portId, version);
 }
 
 void CTv::SetHdmiEdidForUboot(void)
@@ -3841,8 +3904,9 @@ void CTv::SetHdmiEdidForUboot(void)
     //set edid version
     memset(tmp, 0x0, sizeof(tmp));
     int EdidVersion = 0;
-    for (int i=HDMI_PORT_1;i<HDMI_PORT_MAX;i++) {
-        EdidVersion |= (UiEdidVerConvertKernelEdidVer(SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)i))<<(4*i-4));
+    for (int source = SOURCE_HDMI1; source <= SOURCE_HDMI4; source++) {
+        tv_hdmi_port_id_t portId = CTvin::Tvin_GetHdmiPortIDBySourceInput((tv_source_input_t)source);
+        EdidVersion |= (UiEdidVerConvertKernelEdidVer(SSMReadHDMIEdidVersion(portId))<<(4*portId-4));
     }
     sprintf(tmp, "%x", EdidVersion);
     setBootEnv(UBOOTENV_EDID_VERSION, tmp);
@@ -3950,6 +4014,7 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
     int ret = -1;
     //bool automonitor = false;
     mAllmInfo = false;
+    bool mAllmEnabled = TV_GetAllmEnable();
 
     tvin_latency_t allmInfo;
     memset(&allmInfo, 0x0, sizeof(tvin_latency_t));
@@ -3957,101 +4022,37 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
     LOGD("%s: allm_mode is %d, it_content is %d, cn_type is %d, fmm_flag is %d!\n", __FUNCTION__, allmInfo.allm_mode,
                                allmInfo.it_content, allmInfo.cn_type, allmInfo.fmm_flag);
 
-    bool filmFlag = (allmInfo.fmm_flag || (allmInfo.it_content && allmInfo.cn_type == CINEMA));
-    tvsetFilmMakerFlag((int)filmFlag);
+    tvsetFilmMakerFlag((int)allmInfo.fmm_flag || (allmInfo.it_content && allmInfo.cn_type == CINEMA));
 
-    if (!MnoNeedAutoSwitchToMonitorMode) {
+    if (mAllmEnabled) {
         LOGD("%s, PQ mode set by signal!\n", __FUNCTION__);
-/*
-        vpp_picture_mode_t NewPictureMode = VPP_PICTURE_MODE_MAX;
-
-        if (mAllmModeCfg && allmInfo.allm_mode) {//allm mode
-            LOGD("%s: allm mode, autoswitch to game mode!\n", __FUNCTION__);
-            NewPictureMode = VPP_PICTURE_MODE_GAME;
-            mAllmInfo = true;
-        } else if (mItcontentModeCfg && allmInfo.it_content) {//itcontent
-            if (allmInfo.cn_type == GAME) {
-                LOGD("%s: game fmt, autoswitch to game mode!\n", __FUNCTION__);
-                NewPictureMode = VPP_PICTURE_MODE_GAME;
-                mAllmInfo = true;
-            } else {//Graphics/photo/cinema
-                LOGD("%s:vesa fmt, autoswitch to monitor mode!\n", __FUNCTION__);
-                NewPictureMode = VPP_PICTURE_MODE_MONITOR;
-                //automonitor = true;
-            }
-        } else if (mDviModeCfg && m_cur_sig_info.is_dvi) {//dvi
-            LOGD("%s: DVI fmt, autoswitch to monitor mode!\n", __FUNCTION__);
-            NewPictureMode = VPP_PICTURE_MODE_MONITOR;
-            //automonitor = true;
-        } else {
-            if (mAllmModeCfg || mItcontentModeCfg || mDviModeCfg) {
-                LOGD("%s: signal don't match any auto switch condition!\n", __FUNCTION__);
-                NewPictureMode = tvGetPQMode();
-                if ((mAllmModeCfg && (NewPictureMode == VPP_PICTURE_MODE_GAME))
-                    || (mItcontentModeCfg && ((NewPictureMode == VPP_PICTURE_MODE_GAME) || (NewPictureMode == VPP_PICTURE_MODE_MONITOR)))
-                    || (mDviModeCfg && (NewPictureMode == VPP_PICTURE_MODE_MONITOR))) {
-                    //the standard mode is not automatically switched
-                    //NewPictureMode = VPP_PICTURE_MODE_MAX;
-                    //if want automatic change to standard mode ,use this
-                    NewPictureMode = tvGetLastPQMode();
-                    //automonitor = true;
-                    LOGD("%s: last PQ mode :[%d]\n", __FUNCTION__,NewPictureMode);
-                } else {
-                    NewPictureMode = VPP_PICTURE_MODE_MAX;
-                }
-            } else {
-                LOGD("%s: all signal check disabled!\n", __FUNCTION__);
-                NewPictureMode = VPP_PICTURE_MODE_MAX;
-            }
-        }
-*/
-
         int pc_status = 0;
         int game_status = 0;
-        if (mAllmModeCfg && allmInfo.allm_mode) {
+        if (mAllmEnabled && mAllmModeCfg && allmInfo.allm_mode) {
             game_status = 1;
             mAllmInfo = true;
         }
-        if (mItcontentModeCfg && allmInfo.it_content) {
+        if (mAllmEnabled && mItcontentModeCfg && allmInfo.it_content) {
             if (allmInfo.cn_type == GAME) {
                 LOGD("%s: game fmt, autoswitch to game mode!\n", __FUNCTION__);
                 game_status = 1;
                 mAllmInfo = true;
-            } else {//Graphics/photo/cinema
+            } else if (allmInfo.cn_type != CINEMA) {//Graphics/photo/cinema
                 LOGD("%s:vesa fmt, autoswitch to monitor mode!\n", __FUNCTION__);
                 pc_status = 1;
             }
         }
-        if (mDviModeCfg && m_cur_sig_info.is_dvi) {//dvi
+        if (mAllmEnabled && mDviModeCfg && m_cur_sig_info.is_dvi) {//dvi
             LOGD("%s: DVI fmt, autoswitch to monitor mode!\n", __FUNCTION__);
             pc_status = 1;
         }
 
         if ((TV_GetVRREnable() && getVrrMode() != 0) || mQmsPlus) {
             LOGD("%s, VRR/QMS+ change to game!\n", __FUNCTION__);
-            //NewPictureMode = VPP_PICTURE_MODE_GAME;
             game_status = 1;
         }
 
         setAutoPcGameState(pc_status, game_status);
-
-/*
-        if (NewPictureMode != VPP_PICTURE_MODE_MAX) {
-#ifdef SYSTEMCONTROL_AIDL
-
-#else
-        ret = CVpp::getInstance()->SetPQMode(NewPictureMode, m_source_input, m_cur_sig_info.fmt,
-                                             m_cur_sig_info.trans_fmt, INDEX_2D, 1, switchType);
-        //set audio pqmode for game && reset for other pqmode
-        if (NewPictureMode == VPP_PICTURE_MODE_GAME) {
-            tvsetAudioParam(31,1,0,0);
-        } else {
-            tvsetAudioParam(31,0,0,0);
-        }
-#endif
-        }
-*/
-
     }else {
         LOGD("%s, PQ mode set by user!\n", __FUNCTION__);
         ret = 0;
@@ -4161,6 +4162,10 @@ void CTv::onVdinSignalChange()
             LOGD("%s: allm info change!\n", __FUNCTION__);
             if (source_type == SOURCE_TYPE_HDMI) {
                 setPictureModeBySignal(PQ_MODE_SWITCH_TYPE_AUTO);
+
+            TvEvent::AllmEvent ev;
+            ev.allmEnable = (int)mAllmInfo;
+            sendTvEvent ( ev );
             } else {
                 LOGD("%s: not hdmi source!\n", __FUNCTION__);
             }
@@ -4783,7 +4788,10 @@ void CTv::InitRequestList()
     mRequestList["HDMI.GetSpecialHdmiColorRangeMode"] = GET_SPECIAL_HDMI_COLOR_RANGE_MODE;
     mRequestList["HDMI.GetFrLimit"] = GET_HDMI_FR_LIMIT;
     mRequestList["HDMI.SetHdmiGameMemcMode"] = SET_HDMI_GAME_MEMC_MODE;
-
+    mRequestList["TV.IsSupportAV"] = GET_IS_SUPPORT_AV;
+    mRequestList["Set.TV_SetAllmEnable"] = SET_TV_ALLMENABLE;
+    mRequestList["Get.TV_GetAllmEnable"] = GET_TV_ALLMENABLE;
+    mRequestList["resetTvSetting"] = RESET_TV_SETTING;
     mRequestListInited = true;
     LOGD("%s,end!", __FUNCTION__);
 }
@@ -4924,26 +4932,31 @@ std::string CTv::request(const std::string& resource, const std::string& paras)
                 ret[sizeof(ret) -1] = '\0';
                 return std::string(ret);
                 }
-            case SET_SPECIAL_HDMI_COLOR_RANGE_MODE: {
-                int source = paramGetInt(paras.c_str(), NULL, "source", 0);
-                int mode = paramGetInt(paras.c_str(), NULL, "mode", 0);
-                SetSpecialHdmiColorRangeMode((tv_source_input_t)source, (tvin_color_range_t)mode);
+            case GET_IS_SUPPORT_AV: {
+                char ret[32];
+                snprintf(ret, sizeof(ret), "{\"ret\":0,\"support\":%s}",
+                    IsSupportAv() ? "true" : "false");
+                ret[sizeof(ret) -1] = '\0';
+                return std::string(ret);
+                }
+            case SET_TV_ALLMENABLE: {
+                int enable = paramGetInt(paras.c_str(), NULL, "enable", 0);
+                TV_SetAllmEnable(enable);
                 return std::string("{\"ret\":0}");
                 }
-            case GET_SPECIAL_HDMI_COLOR_RANGE_MODE: {
-                int source = paramGetInt(paras.c_str(), NULL, "source", 0);
-                int mode = GetSpecialHdmiColorRangeMode((tv_source_input_t)source);
+            case GET_TV_ALLMENABLE: {
                 char ret[32];
-                snprintf(ret, sizeof(ret), "{\"ret\":0,\"mode\":%d}",mode);
+                snprintf(ret, sizeof(ret), "{\"ret\":0,\"enabled\":%d}",
+                    TV_GetAllmEnable());
                 ret[sizeof(ret) -1] = '\0';
                 return std::string(ret);
                 }
-            case GET_HDMI_FR_LIMIT: {
-                char ret[32];
-                snprintf(ret, sizeof(ret), "{\"ret\":0,\"limit\":%d}",
-                    mHDMIRxManager.HdmiRxGetFrLimit());
-                ret[sizeof(ret) -1] = '\0';
-                return std::string(ret);
+            case RESET_TV_SETTING: {
+                int module = paramGetInt(paras.c_str(), NULL, "value", 0);
+                if (module == 1) {//pq setting
+                    resetDisplaySetting();
+                }
+                return std::string("{\"ret\":0}");
                 }
             case SET_HDMI_GAME_MEMC_MODE: {
                 int source = paramGetInt(paras.c_str(), NULL, "source", 0);
@@ -5027,7 +5040,9 @@ void CTv::ScreenColorChange(int color) {
                 ScreenColorControl(true,VIDEO_LAYER_COLOR_SHOW_ONCE);
             }
         }
-    } else {
+    }
+/*
+     else {
     //for none tune source,only set test pattern , do not control video layer status
         int ret = -1;
         char buf[256] = {0};
@@ -5048,6 +5063,7 @@ void CTv::ScreenColorChange(int color) {
             }
         }
     }
+*/
 }
 
 int CTv::IsSupportPIP()
@@ -5062,3 +5078,9 @@ int CTv::IsSupportPIP()
     return ret;
 }
 
+int CTv::IsSupportAv()
+{
+    int ret = mDevicesPollStatusDetectThread->getAvSupport();
+    LOGD("%s: support:%s\n",__FUNCTION__, ret ? "true" : "false");
+    return ret;
+}

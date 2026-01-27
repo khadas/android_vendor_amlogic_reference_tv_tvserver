@@ -47,6 +47,7 @@ public:
     static const int TV_EVENT_CHECK_SOURCE_VALID = 27;
     static const int TV_EVENT_PLAY_INSTANCE = 28;
     static const int TV_EVENT_QMS = 29;
+    static const int TV_EVENT_ALLM = 30;
 
     CTvEv(int type);
     virtual ~CTvEv() {};
@@ -355,6 +356,18 @@ namespace  TvEvent {
         int qms_fps;
         int qms_base_fps;
         int qms_plus;
+    };
+
+    class AllmEvent: public CTvEv {
+    public:
+    AllmEvent() : CTvEv ( CTvEv::TV_EVENT_ALLM)
+    {
+        allmEnable = 0;
+        reserved = 0;
+    }
+    ~AllmEvent() {}
+    int allmEnable;
+    int reserved;
     };
 };
 #endif
