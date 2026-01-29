@@ -601,6 +601,9 @@ typedef struct vdin_qms_param_s {
 #define TVIN_IOC_G_INPUT_TIMING     _IOR(TVIN_IOC_MAGIC, 0x52, struct tvin_format_s)
 #define TVIN_IOC_S_GAME_FRC_ON_OFF  _IOW(TVIN_IOC_MAGIC, 0x5a, unsigned int)
 
+//vdin codec mm buffer size
+#define TVIN_IOC_G_VDIN_MEM_SIZE    _IOR(TVIN_IOC_MAGIC, 0x5b, unsigned int)
+
 // ***************************************************************************
 // *** add more **********************************************
 // ***************************************************************************
@@ -850,12 +853,15 @@ public:
     bool Tvin_SupportResman();
     static void tvin_onResPreemptCallback(void* param);
     int Tvin_getResmanHandle();
+    int  Fmt2Resolution(uint32_t fmt, uint32_t *format, uint32_t * width, uint32_t* height);
     bool Resman_Request(int app_type, int res_type, int timeout,const char *arg);
     int  Resman_Query(void * res_status);
     void Resman_FreeRes(int res_type);
     void Resman_Release();
-
-
+    void Resman_Set_Add_Int(const char* name, int value, const char* desc,
+             const char  *module_name, int domain, int sub_domain, int instance_id);
+    int Resman_Query_Codec_MM_Size(int type);
+    int Resman_Get_Version(struct resman_version * ver);
     //vdin2
     int init_vdin2();
     int uninit_vdin2( void );

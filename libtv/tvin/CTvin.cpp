@@ -59,6 +59,7 @@
 #define ATV_BUFFER_SIZE_LIMIT_2 (120)//buffer size for atv
 #define ATV_BUFFER_SIZE_LIMIT_1 (77)//buffer size for atv
 #define DI_BACKEND_KEEP_SIZE   (7*4)
+#define RESMAN_SUPPORT_ACCURATE_RESOURCE_VERSION      4 //support more accurate resource management
 
 int CTvin::mSourceInputToPortMap[SOURCE_MAX];
 CTvin *CTvin::mInstance;
@@ -120,6 +121,74 @@ int CTvin::OpenTvin()
         mbResolutionPriority = false;
     }
 
+    return 0;
+}
+
+int CTvin::Fmt2Resolution(uint32_t fmt, uint32_t *format, uint32_t * width, uint32_t* height)
+{
+    int width_4k = 3840, heigh_4k = 2160;
+    int width_non_4k = 1920, heigh_non_4k = 1080;
+    int format_I = 1;
+    int format_P = 0;
+
+    switch (fmt) {
+        case TVIN_SIG_FMT_HDMI_3840_2160_00HZ:
+        case TVIN_SIG_FMT_HDMI_4096_2160_00HZ:
+        case TVIN_SIG_FMT_HDMI_3840X600_00HZ:
+        case TVIN_SIG_FMT_HDMI_2688X1520_00HZ:
+        case TVIN_SIG_FMT_HDMI_1920X2160_60HZ:
+        case TVIN_SIG_FMT_HDMI_2560X1440_00HZ:
+        case TVIN_SIG_FMT_HDMI_1792X1344_85HZ:
+        case TVIN_SIG_FMT_HDMI_1856X1392_00HZ:
+        case TVIN_SIG_FMT_HDMI_1920X1440_00HZ:
+        case TVIN_SIG_FMT_HDMI_2048X1152_60HZ:
+        case TVIN_SIG_FMT_HDMI_2560X1600_00HZ:
+        case TVIN_SIG_FMT_HDMI_7680X4320:
+        case TVIN_SIG_FMT_HDMI_3840X4320:
+        case TVIN_SIG_FMT_HDMI_5120X2880:
+        case TVIN_SIG_FMT_HDMI_2560X2880:
+        case TVIN_SIG_FMT_HDMI_2560X1080P_24HZ:
+        case TVIN_SIG_FMT_HDMI_2560X1080P_25HZ:
+        case TVIN_SIG_FMT_HDMI_2560X1080P_30HZ:
+        case TVIN_SIG_FMT_HDMI_2560X1080P_50HZ:
+        case TVIN_SIG_FMT_HDMI_2560X1080P_60HZ:
+        case TVIN_SIG_FMT_HDMI_2560X1080P_100HZ:
+        case TVIN_SIG_FMT_HDMI_2560X1080P_120HZ:
+        case TVIN_SIG_FMT_HDMI_3840X1080P_60HZ:
+            *width =  width_4k;
+            *height = heigh_4k;
+            *format = format_P;
+            break;
+        case TVIN_SIG_FMT_HDMI_1920X1080I_60HZ:
+        case TVIN_SIG_FMT_HDMI_1440X480I_60HZ:
+        case TVIN_SIG_FMT_HDMI_2880X480I_60HZ:
+        case TVIN_SIG_FMT_HDMI_1920X1080I_50HZ_A:
+        case TVIN_SIG_FMT_HDMI_1440X576I_50HZ:
+        case TVIN_SIG_FMT_HDMI_2880X576I_50HZ:
+        case TVIN_SIG_FMT_HDMI_1920X1080I_50HZ_B:
+        case TVIN_SIG_FMT_HDMI_1920X1080I_100HZ:
+        case TVIN_SIG_FMT_HDMI_1440X576I_100HZ:
+        case TVIN_SIG_FMT_HDMI_1920X1080I_120HZ:
+        case TVIN_SIG_FMT_HDMI_1440X480I_120HZ:
+        case TVIN_SIG_FMT_HDMI_1440X576I_200HZ:
+        case TVIN_SIG_FMT_HDMI_1440X480I_240HZ:
+        case TVIN_SIG_FMT_HDMI_1920X1080I_60HZ_FRAME_PACKING:
+        case TVIN_SIG_FMT_HDMI_1920X1080I_50HZ_FRAME_PACKING:
+        case TVIN_SIG_FMT_HDMI_1920X1080I_60HZ_ALTERNATIVE:
+        case TVIN_SIG_FMT_HDMI_1920X1080I_50HZ_ALTERNATIVE:
+        case TVIN_SIG_FMT_HDMI_720X480I_60HZ:
+        case TVIN_SIG_FMT_HDMI_720X576I_50HZ:
+        case TVIN_SIG_FMT_HDMI_360X480I:
+        case TVIN_SIG_FMT_HDMI_360X576I:
+            *width =  width_non_4k;
+            *height = heigh_non_4k;
+            *format = format_I;
+        default:
+            *width = width_non_4k;
+            *height = heigh_non_4k;
+            *format = format_P;
+            break;
+    }
     return 0;
 }
 
@@ -441,10 +510,15 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
         bool switch_source_one_instance = false;
         struct resman_para res_status;
         char value[PROPERTY_VALUE_MAX] = {0};
-        int try_count = 0;
+        int try_count = 20;
+        int time_out = 2000;
         int is_di_backend = 0;
         char vfm_map[1024]= {0};
         char *dpss = NULL;
+        tvin_info_t signal_info;
+        uint32_t format, width, height;
+        struct resman_version r_version;
+
         memset(&res_status, 0, sizeof(res_status));
         res_status.k = RESMAN_ID_CODEC_MM;
         res_status.v.query.type = RESMAN_TYPE_CODEC_MM;
@@ -454,52 +528,71 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
         res_status.v.query.value = atoi(value);
         property_get("vendor.media.vdin.waitnumber", value, "100");
         try_count  = atoi(value);
+        memset(&r_version, 0, sizeof(r_version));
+        Resman_Get_Version(&r_version);
 
-        if (TVIN_PORT_CVBS0 <= m_tvin_param.port && m_tvin_param.port <= TVIN_PORT_CVBS7) {
-            isAtv = true;
-            LOGE("isatv true\n");
-        }
-        property_get("vendor.di_backend.enable", value, "0");
-        is_di_backend = atoi(value);
-        if (is_di_backend)
-            LOGE("di backend is enable\n");
-
-        /*vdin*/
-        if (Resman_Query((void *)&res_status) >= 0)
-            LOGI ( "codec mm avail 0x%x codec mm value 0x%x\n",res_status.v.query.avail,res_status.v.query.value);
-        if (res_status.v.query.value >= CODEC_MM_CMA_4K) {
-            vdin_mm_size = (res_status.v.query.value - 50 * 3 > HDMIN_BUFFER_SIZE_LIMIT) ? HDMIN_BUFFER_SIZE_LIMIT : res_status.v.query.value - 50 * 3;
-            if (isAtv) {
-                vdin_mm_size -= 50;
-                vdin_mm_size = vdin_mm_size > ATV_BUFFER_SIZE_LIMIT_2 ? ATV_BUFFER_SIZE_LIMIT_2 : vdin_mm_size;
+        if (r_version.ver < RESMAN_SUPPORT_ACCURATE_RESOURCE_VERSION) {
+            if (TVIN_PORT_CVBS0 <= m_tvin_param.port && m_tvin_param.port <= TVIN_PORT_CVBS7) {
+                isAtv = true;
+                LOGE("isatv true\n");
             }
-        }
-        else {
-            vdin_mm_size =( res_status.v.query.value <= CODEC_MM_CMA_LOW) ?  HDMIN_BUFFER_SIZE_LIMIT_LOW : (res_status.v.query.value - 50);
-            if (res_status.v.query.value <= CODEC_MM_CMA_LOW_ONE_INSTANCE)
-                is_low_memory_one_instance = true;
-            if (isAtv)
-                vdin_mm_size = vdin_mm_size > ATV_BUFFER_SIZE_LIMIT_1 ? ATV_BUFFER_SIZE_LIMIT_1 : vdin_mm_size;
-        }
-        memset(&res_status, 0, sizeof(res_status));
-        res_status.v.query.type = RESMAN_TYPE_COUNTER;
-        res_status.k= RESMAN_ID_DECODER;
-        if (Resman_Query(&res_status) >= 0 && res_status.v.query.value > 0) {
-            if (strstr(res_status.v.query.app_name, "OMX")||
-                 strstr(res_status.v.query.app_name, "CODEC2")) {
-                LOGI("switch from Codec2 or Omx to hdmin\n");
-                if (is_low_memory_one_instance)
-                    switch_source_one_instance = true;
+            property_get("vendor.di_backend.enable", value, "0");
+            is_di_backend = atoi(value);
+            if (is_di_backend)
+                LOGE("di backend is enable\n");
+            /*vdin*/
+            if (Resman_Query((void *)&res_status) >= 0)
+                LOGI ( "codec mm avail 0x%x codec mm value 0x%x\n",res_status.v.query.avail,res_status.v.query.value);
+            if (res_status.v.query.value >= CODEC_MM_CMA_4K) {
+                vdin_mm_size = (res_status.v.query.value - 50 * 3 > HDMIN_BUFFER_SIZE_LIMIT) ? HDMIN_BUFFER_SIZE_LIMIT : res_status.v.query.value - 50 * 3;
+                if (isAtv) {
+                    vdin_mm_size -= 50;
+                    vdin_mm_size = vdin_mm_size > ATV_BUFFER_SIZE_LIMIT_2 ? ATV_BUFFER_SIZE_LIMIT_2 : vdin_mm_size;
+                }
             }
-        }
-        if (is_di_backend && !switch_source_one_instance)
-            vdin_mm_size -= DI_BACKEND_KEEP_SIZE;//when di enable backend, switch atv channel, di doesn't release buffer.
+            else {
+                vdin_mm_size =( res_status.v.query.value <= CODEC_MM_CMA_LOW) ?  HDMIN_BUFFER_SIZE_LIMIT_LOW : (res_status.v.query.value - 50);
+                if (res_status.v.query.value <= CODEC_MM_CMA_LOW_ONE_INSTANCE)
+                    is_low_memory_one_instance = true;
+                if (isAtv)
+                    vdin_mm_size = vdin_mm_size > ATV_BUFFER_SIZE_LIMIT_1 ? ATV_BUFFER_SIZE_LIMIT_1 : vdin_mm_size;
+            }
+            memset(&res_status, 0, sizeof(res_status));
+            res_status.v.query.type = RESMAN_TYPE_COUNTER;
+            res_status.k= RESMAN_ID_DECODER;
+            if (Resman_Query(&res_status) >= 0 && res_status.v.query.value > 0) {
+                if (strstr(res_status.v.query.app_name, "OMX")||
+                     strstr(res_status.v.query.app_name, "CODEC2")) {
+                    LOGI("switch from Codec2 or Omx to hdmin\n");
+                    if (is_low_memory_one_instance)
+                        switch_source_one_instance = true;
+                }
+            }
+            if (is_di_backend && !switch_source_one_instance)
+                vdin_mm_size -= DI_BACKEND_KEEP_SIZE;//when di enable backend, switch atv channel, di doesn't release buffer.
 
-        if (tvReadSysfs(SYS_VFM_MAP_PATH, vfm_map) >= 0)
-            dpss = strstr(vfm_map,"dpss");
-        if (dpss) {
-            vdin_mm_size = HDMIN_BUFFER_SIZE_DPSS;
-            LOGI("hdmin dpss\n");
+            if (tvReadSysfs(SYS_VFM_MAP_PATH, vfm_map) >= 0)
+                dpss = strstr(vfm_map,"dpss");
+            if (dpss) {
+                vdin_mm_size = HDMIN_BUFFER_SIZE_DPSS;
+                LOGI("hdmin dpss\n");
+            }
+        } else {
+            VDIN_DeviceIOCtl (TVIN_IOC_G_VDIN_MEM_SIZE, &vdin_mm_size);
+            vdin_mm_size = vdin_mm_size/1024;
+            LOGD("vdin need size %d M\n",vdin_mm_size);
+            memset(&signal_info, 0, sizeof(tvin_info_t));
+            VDIN_GetSignalInfo(&signal_info);
+            LOGD("%s:signal_info.fmt 0x%x\n", __FUNCTION__ ,signal_info.fmt);
+            Fmt2Resolution(signal_info.fmt, &format, &width, &height);
+            Resman_Set_Add_Int("video_w", width, "VDIN width","CTvin", DOMAIN_VIDEO, SUB_DOMAIN_WIDTH, 0);
+            Resman_Set_Add_Int("video_h", height, "VDIN height","CTvin", DOMAIN_VIDEO, SUB_DOMAIN_HEIGHT, 0);
+            Resman_Set_Add_Int("video_fd", format, "Interlace flag","CTvin", DOMAIN_VIDEO, SUB_DOMAIN_FIELD, 0);
+            Resman_Set_Add_Int("video_p", RESMAN_PLAYBACK_PIPELINE_HDMI_DEFAULT, "pipeline","CTvin",
+                           DOMAIN_VIDEO, SUB_DOMAIN_PIPELINE, 0);
+
+            vdin_mm_size += Resman_Query_Codec_MM_Size(GET_CODEC_MM_SIZE_EXPECTED);
+            LOGD("vdin + di size new %d\n", vdin_mm_size);
         }
         if (property_get("vendor.media.vdin.vdin_mm_size", value, NULL) > 0)
             vdin_mm_size = atoi(value);
@@ -519,9 +612,9 @@ int CTvin::VDIN_StartDec ( const struct tvin_parm_s *vdinParam )
             usleep(100000);
             try_count --;
         }
-        LOGI ( "avail 0x%x vdin_mm_size 0x%x\n",res_status.v.query.avail,vdin_mm_size);
+        LOGI ( "avail %d vdin_mm_size %d\n",res_status.v.query.avail,vdin_mm_size);
 
-        if (!Resman_Request(RESMAN_APP_XDVB, RESMAN_ID_CODEC_MM, 10000, argsize)) {
+        if (!Resman_Request(RESMAN_APP_XDVB, RESMAN_ID_CODEC_MM, time_out, argsize)) {
             return -1;
         }
 #endif
@@ -2945,6 +3038,37 @@ void CTvin::Resman_Release()
         resman_close(mResmanFd);
         mResmanFd = -1;
     }
+}
+
+void CTvin::Resman_Set_Add_Int(const char* name, int value, const char* desc,
+             const char  *module_name, int domain, int sub_domain, int instance_id)
+{
+    if (mResmanFd == -1)
+        mResmanFd = resman_init("tvserver", RESMAN_APP_HDMI_IN);
+    if (mResmanFd == -1)
+        return;
+     resman_param_set_add_int(mResmanFd, name, value, desc, module_name,
+                        (enum RESMAN_DOMAIN_TYPE )domain, (enum RESMAN_SUB_DOMAIN_TYPE)sub_domain,
+                        instance_id, getpid(), gettid());
+    return;
+}
+
+int CTvin::Resman_Query_Codec_MM_Size(int type)
+{
+    if (mResmanFd == -1)
+        mResmanFd = resman_init("tvserver", RESMAN_APP_HDMI_IN);
+    if (mResmanFd == -1)
+        return 0;
+    return resman_query_codec_mm_size(mResmanFd, type);
+}
+
+int CTvin::Resman_Get_Version(struct resman_version * ver)
+{
+    if (mResmanFd == -1)
+        mResmanFd = resman_init("tvserver", RESMAN_APP_HDMI_IN);
+    if (mResmanFd == -1)
+        return 0;
+    return resman_get_version(mResmanFd, ver);
 }
 
 void CTvin::sendEvent(CheckSourceValidEvent &evt)
