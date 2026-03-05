@@ -144,7 +144,7 @@ typedef enum tvin_cn_type_e {
 } tvin_cn_type_t;
 
 typedef struct tvin_latency_s {
-    bool allm_mode;
+    unsigned char allm_mode;//1 means game, 2 means dv game
     bool it_content;
     tvin_cn_type_e cn_type;
     bool fmm_flag;

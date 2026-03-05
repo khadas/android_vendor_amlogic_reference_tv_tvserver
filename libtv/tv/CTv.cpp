@@ -4019,16 +4019,19 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
     tvin_latency_t allmInfo;
     memset(&allmInfo, 0x0, sizeof(tvin_latency_t));
     mpTvin->VDIN_GetAllmInfo(&allmInfo);
-    LOGD("%s: allm_mode is %d, it_content is %d, cn_type is %d, fmm_flag is %d!\n", __FUNCTION__, allmInfo.allm_mode,
+    LOGD("%s: allm_mode is %d, it_content is %d, cn_type is %d, fmm_flag is %d!\n", __FUNCTION__, (int)allmInfo.allm_mode,
                                allmInfo.it_content, allmInfo.cn_type, allmInfo.fmm_flag);
 
     tvsetFilmMakerFlag((int)allmInfo.fmm_flag || (allmInfo.it_content && allmInfo.cn_type == CINEMA));
 
     if (mAllmEnabled) {
         LOGD("%s, PQ mode set by signal!\n", __FUNCTION__);
+        LOGD("%s, mAllmModeCfg:%d, mItcontentModeCfg:%d, mDviModeCfg:%d\n", __FUNCTION__,
+            mAllmModeCfg, mItcontentModeCfg, mDviModeCfg);
         int pc_status = 0;
         int game_status = 0;
-        if (mAllmEnabled && mAllmModeCfg && allmInfo.allm_mode) {
+        if (mAllmEnabled && mAllmModeCfg && (allmInfo.allm_mode > 0)) {
+            LOGD("%s, allm signal, autoswitch to game mode!\n", __FUNCTION__);
             game_status = 1;
             mAllmInfo = true;
         }
