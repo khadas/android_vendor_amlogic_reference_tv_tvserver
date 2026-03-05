@@ -101,6 +101,7 @@ int getPropertyInt(const char *key, int def);
 int tvReadSysfs(const char *path, char *value);
 int tvWriteSysfs(const char *path, const char *value);
 int tvWriteSysfs(const char *path, int value, int base=10);
+int tvReadUnifyKey(const std::string& key, std::string& value);
 int tvWriteDisplayMode(const char *mode);
 int writeUKeyData(const char *key_name, unsigned char data_buf[], int wr_size);
 int readUKeyData(const char *key_name, unsigned char data_buf[], int rd_size);

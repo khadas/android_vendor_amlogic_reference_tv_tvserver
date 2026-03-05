@@ -276,6 +276,18 @@ int tvWriteSysfs(const char *path, int value, int base)
 #endif
 }
 
+int tvReadUnifyKey(const std::string& key, std::string& value)
+{
+
+    const sp<SystemControlClient> &sws = getSystemControlService();
+    if (sws != nullptr) {
+        sws->readUnifyKey(key, value);
+    }
+
+    LOGD("tvReadUnifyKey, [%s] = [%s], ", key.c_str(), value.c_str());
+    return 0;
+}
+
 int tvWriteDisplayMode(const char *mode)
 {
     const sp<SystemControlClient> &sws = getSystemControlService();

@@ -104,15 +104,25 @@ CTv::CTv():mTvDmx(0), mTvDmx1(1), mTvDmx2(2)
     mIsLoadEdidWithPort = false;
     mTvMsgQueue->startMsgQueue();
 
+#ifdef SYSTEMCONTROL_AIDL
+    tvReadUnifyKey("model_name", gMpModuleName);
+    if (gMpModuleName.empty()) {
+         char name[128] = {'\0'};
+        if (getBootEnv("ubootenv.var.model_name", name, "") == 0) {
+            gMpModuleName = std::string(name);
+        }
+    }
+#else
     char modelName[32] = {0};
-    getProperty( "vendor.tv.model_name", modelName);
-    LOGD("modelName:[%s]\n", modelName);
-    gMpModuleName = modelName;
+     getProperty( "vendor.tv.model_name", modelName);
+     LOGD("modelName:[%s]\n", modelName);
+     gMpModuleName = modelName;
+#endif
 
     std::string base = TV_MODEL_SUM_FILE_PATH;
     std::string iniFile  = base + "model_sum.ini";
     module_sum_load(iniFile.c_str());
-    if (!gMpModuleName.empty() && module_sum_find_section(modelName)) {
+    if (!gMpModuleName.empty() && module_sum_find_section(gMpModuleName.c_str())) {
         gMpDefaultJni = true;
     } else {
         LOGD("%s, not found model [%s] in model_sum.ini, use default project ini.\n", __FUNCTION__, gMpModuleName.c_str());
