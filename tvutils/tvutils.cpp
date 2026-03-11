@@ -468,8 +468,13 @@ int tvSetCurrentAspectRatioInfo(int AspectRatioInfo)
         s32Ret = sws->setCurrentAspectRatioInfo(AspectRatioInfo);
         return s32Ret;
     }
+#else
+    pqctrlClient = getPQControlService();
+    if (pqctrlClient) {
+        s32Ret = pqctrlClient->setCurrentAspectRatio(AspectRatioInfo);
+        return s32Ret;
+    }
 #endif
-    LOGD("%s: pqserver abandoned", __FUNCTION__);
     return -1;
 }
 
