@@ -3285,8 +3285,11 @@ int CTv::Tv_SetVdinForPQ (int gameStatus, int pcStatus, int autoSwitchFlag)
     } else {
         tvsetAudioParam(31,0,0,0);
     }
+    if (gameStatus != MODE_STABLE) {
+        mGameStatus = gameStatus;
+    }
     getDlgControl();
-    return 0;
+    ret = 0;
 #else
     int needMute = 0;
     char value[PROPERTY_VALUE_MAX];
