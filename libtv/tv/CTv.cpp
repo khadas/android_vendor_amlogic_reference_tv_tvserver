@@ -4035,7 +4035,7 @@ int CTv::setPictureModeBySignal(pq_mode_switch_type_t switchType)
     LOGD("%s: allm_mode is %d, it_content is %d, cn_type is %d, fmm_flag is %d!\n", __FUNCTION__, (int)allmInfo.allm_mode,
                                allmInfo.it_content, allmInfo.cn_type, allmInfo.fmm_flag);
 
-    tvsetFilmMakerFlag((int)allmInfo.fmm_flag || (allmInfo.it_content && allmInfo.cn_type == CINEMA));
+    tvsetFilmMakerFlag((int)allmInfo.fmm_flag);
 
     if (mAllmEnabled) {
         LOGD("%s, PQ mode set by signal!\n", __FUNCTION__);
