@@ -27,6 +27,7 @@
 #define CFG_TV_ATV_SOUND_SYSTEM         "tv.atv.sound.sys"
 #define CFG_TV_ATV_MIN_MAX_FREQ         "tv.atv.min.max.freq"
 #define CFG_TV_ATV_STEP_SCAN            "tv.atv.step.scan"
+#define CFG_TV_ATV_SUPPORT_TYPE         "tv.atv.support.type"
 
 #define CFG_TV_COUNTRY_SECTION_LEN       (sizeof(CFG_TV_COUNTRY_SECTION) + 3)
 
@@ -44,5 +45,6 @@ const char* get_tv_atv_color_system(const char *country_code);
 const char* get_tv_atv_sound_system(const char *country_code);
 const char* get_tv_atv_min_max_freq(const char *country_code);
 bool get_tv_atv_step_scan(const char *country_code);
+const char* get_tv_atv_support_type(const char *country_code);
 
 #endif /* __TVSCANCONFIG_API_H__ */

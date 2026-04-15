@@ -4807,6 +4807,7 @@ void CTv::InitRequestList()
     mRequestList["TV.IsSupportAV"] = GET_IS_SUPPORT_AV;
     mRequestList["Set.TV_SetAllmEnable"] = SET_TV_ALLMENABLE;
     mRequestList["Get.TV_GetAllmEnable"] = GET_TV_ALLMENABLE;
+    mRequestList["Get.TV_GetAtvSupportType"] = GET_TV_ATV_SUPPORT_TYPE;
     mRequestList["resetTvSetting"] = RESET_TV_SETTING;
     mRequestListInited = true;
     LOGD("%s,end!", __FUNCTION__);
@@ -4965,6 +4966,18 @@ std::string CTv::request(const std::string& resource, const std::string& paras)
                 snprintf(ret, sizeof(ret), "{\"ret\":0,\"enabled\":%d}",
                     TV_GetAllmEnable());
                 ret[sizeof(ret) -1] = '\0';
+                return std::string(ret);
+                }
+            case GET_TV_ATV_SUPPORT_TYPE: {
+                std::string country = paramGetString(paras.c_str(), NULL, "country", "");
+                if (country.empty()) {
+                    country = get_tv_current_country();
+                }
+                const char *supportType = get_tv_atv_support_type(country.c_str());
+                const char *safe = (supportType != NULL) ? supportType : "";
+                char ret[256];
+                snprintf(ret, sizeof(ret), "{\"ret\":0,\"supportType\":\"%s\"}", safe);
+                ret[sizeof(ret) - 1] = '\0';
                 return std::string(ret);
                 }
             case RESET_TV_SETTING: {

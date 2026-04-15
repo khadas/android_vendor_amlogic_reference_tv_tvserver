@@ -135,6 +135,15 @@ const char* get_tv_atv_min_max_freq(const char *country_code)
     return "";
 }
 
+const char* get_tv_atv_support_type(const char *country_code)
+{
+    char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };
+    strcat(strcat(section, CFG_TV_COUNTRY_SECTION), country_code);
+    if (pIniFile != NULL)
+        return pIniFile->GetString(section, CFG_TV_ATV_SUPPORT_TYPE, NULL);
+    return "";
+}
+
 bool get_tv_atv_step_scan(const char *country_code)
 {
     char section[CFG_TV_COUNTRY_SECTION_LEN] = { 0 };

@@ -1949,8 +1949,23 @@ const char *CTvScanner::getDtvScanListName(int mode)
             }
             else if (strcmp(pCountry, "CN") == 0) {
                 list_name = (char *)"CN,Default ATV";
-            }
-            else {
+            } else if (strcmp(pCountry, "UK") == 0) {
+                list_name = (char *)"UK,Cable ATV";
+            }  else if (strcmp(pCountry, "FR") == 0) {
+                list_name = (char *)"FR,Cable ATV";
+            }  else if (strcmp(pCountry, "RU") == 0) {
+                if (list == 1) {
+                    list_name = (char *)"RU,Air ATV";
+                } else {
+                    list_name = (char *)"RU,Cable ATV";
+                }
+            } else if (strcmp(pCountry, "DE") == 0) {
+                if (list == 1) {
+                    list_name = (char *)"DE,Air ATV";
+                } else {
+                    list_name = (char *)"DE,Cable ATV";
+                }
+            } else {
                 list_name = (char *)"IN,Default ATV";
             }
 
