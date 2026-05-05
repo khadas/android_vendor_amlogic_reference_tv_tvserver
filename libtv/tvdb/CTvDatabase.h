@@ -81,8 +81,6 @@ public:
 
     int importDbToXml();
     int importXmlToDB(const char *xmlPath);
-    bool isAtv256ProgInsertForSkyworth();
-    int insert256AtvProgForSkyworth();
     int ClearDbTable();
     int clearDbAllProgramInfoTable();
 private:
