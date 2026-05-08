@@ -853,6 +853,7 @@ public:
     bool Tvin_SupportResman();
     static void tvin_onResPreemptCallback(void* param);
     int Tvin_getResmanHandle();
+    bool Tvin_getDecoderStarted();
     int  Fmt2Resolution(uint32_t fmt, uint32_t *format, uint32_t * width, uint32_t* height);
     bool Resman_Request(int app_type, int res_type, int timeout,const char *arg);
     int  Resman_Query(void * res_status);

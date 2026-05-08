@@ -2970,6 +2970,11 @@ int CTvin::Tvin_getResmanHandle()
     return mResmanFd;
 }
 
+bool CTvin::Tvin_getDecoderStarted()
+{
+    return mDecoderStarted;
+}
+
 bool CTvin::Resman_Request(int app_type, int res_type, int timeout,const char *arg)
 {
     LOGD("%s:tvserver start request resource %d", __FUNCTION__, res_type);

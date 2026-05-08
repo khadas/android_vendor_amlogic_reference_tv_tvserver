@@ -797,7 +797,7 @@ int CTv::Scan(const char *feparas, const char *scanparas) {
     mTvScanner->setObserver(mTvMsgQueue.get());
     mDtvScanRunningStatus = DTV_SCAN_RUNNING_NORMAL;
     mTvScanner->SetCurrentLanguage(GetCurrentLanguage());
-    
+
     return mTvScanner->Scan(fp, sp);
 }
 
@@ -3853,9 +3853,12 @@ int CTv::SetHdmiEdidVersion(tv_hdmi_port_id_t port, tv_hdmi_edid_version_t versi
     tv_hdmi_edid_version_t currentVersion = SSMReadHDMIEdidVersion((tv_hdmi_port_id_t)portId);
 
     if (currentVersion != version) {
-        mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
-        ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
-        mpTvin->Tvin_StopDecoder();
+        if (mpTvin->Tvin_getDecoderStarted()) {
+            LOGD("%s: Disable video.\n", __FUNCTION__);
+            mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
+            ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
+            mpTvin->Tvin_StopDecoder();
+        }
 
         char tmp[32] = {0};
         int setValue = 0;
