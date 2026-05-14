@@ -2547,7 +2547,13 @@ void CTv::onSigStillStable()
     }
     //When the HDMI signal enters, ensure that it is in the stop decoding state
     if ((SOURCE_YPBPR2 < m_source_input) && (m_source_input < SOURCE_VGA)) {
-        mpTvin->Tvin_StopDecoder();
+        if ((m_cur_sig_info.status == TVIN_SIG_STATUS_STABLE)  && (mpTvin->Tvin_getDecoderStarted())) {
+            LOGD ( "%s, repeated stable status event, do nothing!\n", __FUNCTION__);//SWPL-266064
+            return;
+        } else {
+            LOGD ( "%s, stop decoder!\n", __FUNCTION__);
+            mpTvin->Tvin_StopDecoder();
+        }
     }
     LOGD ( "%s, startDecoder SwitchSourceTime Time = %fs\n", __FUNCTION__,getUptimeSeconds());
     int startdec_status = mpTvin->Tvin_StartDecoder ( m_cur_sig_info );
