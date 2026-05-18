@@ -899,7 +899,7 @@ int CTv::atvAutoScan(int videoStd, int audioStd, int searchType, int procMode)
 
     if (searchType == 0) {
         CTvProgram::CleanAllProgramBySrvType ( CTvProgram::TYPE_ATV );
-    } else if (searchType == 1) { //type for skyworth, and insert 256 prog, and just update ts table
+    } else if (searchType == 1) { //type for customer, and insert 256 prog, and just update ts table
     }
     minScanFreq = mFrontDev->formatATVFreq ( minScanFreq );
     maxScanFreq = mFrontDev->formatATVFreq ( maxScanFreq );
