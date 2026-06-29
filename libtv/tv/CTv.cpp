@@ -2492,8 +2492,13 @@ void CTv::onSigToStable()
 
     if (source_type == SOURCE_TYPE_HDMI) {//set pq mode according to singal for hdmi source
         setPictureModeBySignal(PQ_MODE_SWITCH_TYPE_INIT);
-        //for vrr/dlg control
-        CVideotunnel::getInstance()->VT_setvideoColor(true, true, true);
+        if ((m_cur_sig_info.status == TVIN_SIG_STATUS_STABLE)  && (mpTvin->Tvin_getDecoderStarted())) {
+            //SWPL-276130 onSigStillStable won't restart decoder
+            LOGD ( "%s, repeated stable status event, keep video unmute!\n", __FUNCTION__);
+        } else {
+            //for vrr/dlg control
+            CVideotunnel::getInstance()->VT_setvideoColor(true, true, true);
+        }
     }
 
     if (source_type == SOURCE_TYPE_TV) {
