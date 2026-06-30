@@ -2181,7 +2181,9 @@ int CTv::StopTvLock ( void )
         LOGD("%s current finish source type [%d]\n",__FUNCTION__,current_source_type);
 
         //vt interface has delay,so use disable video layer instead of vt.
-        mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
+        // Remove DISABLE_VIDEO_LAYER for SWPL-276194. The video layer content may have changed.
+        //mAv.SetVideoLayerStatus(DISABLE_VIDEO_LAYER);
+        ScreenColorControl(false, VIDEO_LAYER_COLOR_SHOW_ALWAYES);
         mAv.SetVideoScreenColor(VIDEO_LAYER_BLACK);
 
         mpTvin->Tvin_StopDecoder();
