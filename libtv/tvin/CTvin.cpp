@@ -2174,7 +2174,17 @@ tvin_port_t CTvin::Tvin_GetSourcePortBySourceInput ( tv_source_input_t source_in
     if ( source_input < SOURCE_TV || source_input >= SOURCE_MAX ) {
         source_port = TVIN_PORT_NULL;
     } else {
-        source_port = ( tvin_port_t ) mSourceInputToPortMap[ ( int ) source_input];
+        int hdmi_ext = -1;
+        char value[PROPERTY_VALUE_MAX] = {0};
+        if (property_get("vendor.tv.hdmi.port.extension.en", value, NULL) > 0) {
+            hdmi_ext = atoi(value);
+        }
+        LOGD("[%s] hdmi_ext is %d\n", __FUNCTION__, hdmi_ext);
+        if (hdmi_ext == 1 && ( source_input <= SOURCE_HDMI4 && source_input >= SOURCE_HDMI2 )) {
+            source_port = TVIN_PORT_HDMI0;
+        } else {
+            source_port = ( tvin_port_t ) mSourceInputToPortMap[ ( int ) source_input];
+        }
     }
 
     return source_port;
