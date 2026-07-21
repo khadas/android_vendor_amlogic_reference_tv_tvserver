@@ -89,14 +89,18 @@ public:
 private:
     int RrtCreate(int fend_id, int dmx_id, int src, char *textLangs);
     int RrtDestroy(void);
+#ifdef SUPPORT_ADTV
     static void RrtTableCallback(AM_EPG_Handle_t dev_no, int event_type, void *param, void *user_data);
     int GetRrtSectionCount(rrt_section_info_t *pData);
     void MultipleStringParser(atsc_multiple_string_t atsc_multiple_string, char *ret);
+#endif
     static CTvRrt *mInstance;
     IObserver *mpObserver;
 public:
     int mDmx_id ;
+#ifdef SUPPORT_ADTV
     AM_EPG_Handle_t mRrtScanHandle;
+#endif
 };
 
 

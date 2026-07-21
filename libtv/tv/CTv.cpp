@@ -148,9 +148,11 @@ CTv::CTv():mTvDmx(0), mTvDmx1(1), mTvDmx2(2)
     CTvDatabase::GetTvDb()->InitTvDb ( TV_DB_PATH );
     mSysClient = SysClientcallback::getInstance();
     mSysClient->setObserver(this);
+#ifdef SUPPORT_ADTV
     if ( CTvDimension::isDimensionTblExist() == false ) {
         CTvDimension::builtinAtscDimensions();
     }
+#endif
 
     mFactoryMode.init();
     mDtvScanRunningStatus = DTV_SCAN_RUNNING_NORMAL;
@@ -163,11 +165,13 @@ CTv::CTv():mTvDmx(0), mTvDmx1(1), mTvDmx2(2)
     mSubtitle.setObserver(this);
     mHeadSet.setObserver(this);
     mAv.setObserver(mTvMsgQueue.get());
+#ifdef SUPPORT_ADTV
     AM_DMX_OpenPara_t para;
     memset(&para, 0, sizeof(para));
     mTvDmx.Open (para);
     mTvDmx1.Open (para);
     mTvDmx2.Open (para);
+#endif
     mTvStatus = TV_INIT_ED;
     pGpio = new CTvGpio();
     print_version_info();

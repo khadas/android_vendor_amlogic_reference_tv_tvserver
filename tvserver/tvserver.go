@@ -5,6 +5,7 @@ import (
     "android/soong/android"
     "android/soong/cc"
     "strconv"
+    "strings"
 )
 
 func init() {
@@ -18,8 +19,11 @@ func tvserver_DefaultsFactory() (android.Module) {
         type props struct {
             Srcs []string
             Shared_libs []string
+            Static_libs []string
+            Header_libs []string
             Vintf_fragments []string
             Cflags []string
+            Include_dirs []string
         }
         p := &props{}
 
@@ -47,6 +51,24 @@ func tvserver_DefaultsFactory() (android.Module) {
             p.Vintf_fragments = append(p.Vintf_fragments, "manifest_tv.xml")
             p.Cflags = append(p.Cflags, "-DTVSERVER_HIDL")
         }
+
+        vconfig := ctx.Config().VendorConfig("amlogic_vendorconfig")
+        adtv_config := vconfig.String("adtv_config")
+        fmt.Println("tvserver_DefaultsFactory ADTV config:", adtv_config)
+        if (strings.Contains(adtv_config, "disable_adtv")) {
+            fmt.Printf("tvserver_DefaultsFactory: disable_adtv\n")
+        } else {
+            p.Shared_libs = append(p.Shared_libs, "libam_mw")
+            p.Shared_libs = append(p.Shared_libs, "libam_adp")
+            p.Shared_libs = append(p.Shared_libs, "libam_ver")
+            p.Shared_libs = append(p.Shared_libs, "libicuuc_vendor")
+            p.Shared_libs = append(p.Shared_libs, "libamdvr")
+            p.Include_dirs = append(p.Include_dirs, "vendor/amlogic/reference/libdvr/include")
+            p.Cflags = append(p.Cflags, "-DSUPPORT_ADTV")
+            p.Static_libs = append(p.Static_libs, "libzvbi_static")
+            p.Header_libs = append(p.Header_libs, "libam_dvb_headers")
+        }
+
         ctx.AppendProperties(p)
     })
 
@@ -59,6 +81,8 @@ func tvserver_common_DefaultsFactory() (android.Module) {
         type props struct {
             Srcs []string
             Shared_libs []string
+            Static_libs []string
+            Header_libs []string
             Vintf_fragments []string
             Cflags []string
             Include_dirs  []string
@@ -83,6 +107,23 @@ func tvserver_common_DefaultsFactory() (android.Module) {
         } else {
             p.Shared_libs = append(p.Shared_libs, "libpqcontrol")
             p.Include_dirs = append(p.Include_dirs, "vendor/amlogic/common/frameworks/services")
+        }
+
+        vconfig := ctx.Config().VendorConfig("amlogic_vendorconfig")
+        adtv_config := vconfig.String("adtv_config")
+        fmt.Println("tvserver_common_DefaultsFactory ADTV config:", adtv_config)
+        if (strings.Contains(adtv_config, "disable_adtv")) {
+            fmt.Printf("tvserver_common_DefaultsFactory: disable_adtv\n")
+        } else {
+            p.Shared_libs = append(p.Shared_libs, "libam_mw")
+            p.Shared_libs = append(p.Shared_libs, "libam_adp")
+            p.Shared_libs = append(p.Shared_libs, "libam_ver")
+            p.Shared_libs = append(p.Shared_libs, "libicuuc_vendor")
+            p.Shared_libs = append(p.Shared_libs, "libamdvr")
+            p.Include_dirs = append(p.Include_dirs, "vendor/amlogic/reference/libdvr/include")
+            p.Cflags = append(p.Cflags, "-DSUPPORT_ADTV")
+            p.Static_libs = append(p.Static_libs, "libzvbi_static")
+            p.Header_libs = append(p.Header_libs, "libam_dvb_headers")
         }
 
         ctx.AppendProperties(p)

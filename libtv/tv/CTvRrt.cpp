@@ -24,7 +24,9 @@ CTvRrt *CTvRrt::getInstance()
 
 CTvRrt::CTvRrt()
 {
+#ifdef SUPPORT_ADTV
     mRrtScanHandle      = NULL;
+#endif
     mpObserver            = NULL;
     mDmx_id             = INVALID_ID;
 }
@@ -45,6 +47,7 @@ CTvRrt::~CTvRrt()
  */
 int CTvRrt::StartRrtUpdate(void)
 {
+#ifdef SUPPORT_ADTV
     if (RrtCreate(0, 2, 0, NULL) < 0) {//2 is demux id which according to DVB module!
         LOGD("RrtCreate failed!\n");
         return -1;
@@ -59,6 +62,8 @@ int CTvRrt::StartRrtUpdate(void)
         LOGD("StartRrtUpdate success!\n");
         return 0;
     }
+#endif
+    return 0;
 }
 
 /**
@@ -69,6 +74,7 @@ int CTvRrt::StartRrtUpdate(void)
  */
 int CTvRrt::StopRrtUpdate(void)
 {
+#ifdef SUPPORT_ADTV
     AM_ErrorCode_t ret;
     if (mRrtScanHandle != NULL) {
          LOGD("mRrtScanHandle\n");
@@ -86,7 +92,7 @@ int CTvRrt::StopRrtUpdate(void)
         LOGD("RrtDestroy failed!\n");
         return -1;
     }
-
+#endif
     return 0;
 }
 
@@ -187,9 +193,9 @@ int CTvRrt::RrtDestroy(void)
           user_data:
  * @Return:
  */
+#ifdef SUPPORT_ADTV
 void CTvRrt::RrtTableCallback(AM_EPG_Handle_t handle, int event_type, void *param, void *user_data)
 {
-#ifdef SUPPORT_ADTV
     if (mInstance == NULL) {
         LOGD("rrt mInstance is NULL!\n");
         return;
@@ -252,7 +258,6 @@ void CTvRrt::RrtTableCallback(AM_EPG_Handle_t handle, int event_type, void *para
     default:
         break;
     }
-#endif
 }
 
 /**
@@ -291,4 +296,4 @@ void CTvRrt::MultipleStringParser(atsc_multiple_string_t atsc_multiple_string, c
 
     return;
 }
-
+#endif

@@ -75,9 +75,10 @@ class CDTVTvPlayer : public CTvPlayer, public CTvRecord::IObserver {
         void onEvent(const CTvRecord::RecEvent &ev) ;
         void onPlayUpdate(const CAv::AVEvent &ev);
         //add for libvr and tsplayer
+#ifdef SUPPORT_ADTV
         DVR_AudioFormat_t toDvrAudioFormat(int codec);
         DVR_VideoFormat_t toDvrVideoFormat(int codec);
-
+#endif
     private:
 
         static const int PLAY_MODE_LIVE = 0;

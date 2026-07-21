@@ -87,6 +87,7 @@ int CDevicesPollStatusDetect::startDetect()
         LOGD("startDetect get vdin2 device fd :%d", fd);
     }
     this->run("CDevicesPollStatusDetect");
+    LOGD("CDevicesPollStatusDetect thread started");
     return 0;
 }
 

@@ -63,7 +63,7 @@ CTvRecord::~CTvRecord()
 #endif
 }
 
-
+#ifdef SUPPORT_ADTV
 DVR_VideoFormat_t CTvRecord::toDvrVideoFormat(int codec)
 {
    DVR_VideoFormat_t fmt = DVR_VIDEO_FORMAT_MPEG2;
@@ -132,6 +132,7 @@ DVR_AudioFormat_t CTvRecord::toDvrAudioFormat(int codec)
    LOGD("audio codec[%d]to fmt(%d)", codec, fmt);
    return fmt;
 }
+#endif
 int CTvRecord::setFilePath(const char *name)
 {
     LOGD("setFilePath(%s)", toReadable(name));
@@ -242,11 +243,12 @@ int CTvRecord::setMediaInfoExt(int type, int val)
 #endif
     return 0;
 }
+#ifdef SUPPORT_ADTV
 int CTvRecord::recordingSegmentSizeKB()
 {
    return property_get_int32("vendor.tv.dtv.pvr.segment_size_kb", 100 * 1024/*100MB*/);;
 }
-
+#endif
 int CTvRecord::setTimeShiftMode(bool enable, int duration, int size)
 {
     LOGD("setTimeShiftMode(%d, duration:%d s- size:%d)", enable, duration, size );
@@ -329,6 +331,7 @@ void CTvRecord::rec_evt_cb(long dev_no, int event_type, void *param, void *data)
         dev_no, event_type, (long)param);
 }
 
+#ifdef SUPPORT_ADTV
 DVR_Result_t CTvRecord::RecEventHandler(DVR_RecordEvent_t event, void *params, void *userdata)
 {
     CTvRecord *rec;
@@ -380,7 +383,7 @@ DVR_Result_t CTvRecord::RecEventHandler(DVR_RecordEvent_t event, void *params, v
    }
    return DVR_SUCCESS;
 }
-
+#endif
 int CTvRecord::start(const char *param)
 {
     int ret = 0;
@@ -489,7 +492,7 @@ bool CTvRecord::equals(CTvRecord &recorder)
 }
 char* CTvRecord::getLocation()
 {
-    return rec_open_params.location;
+    return nullptr;//rec_open_params.location;
 }
 int CTvRecord::getStartPosition()
 {

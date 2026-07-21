@@ -37,18 +37,18 @@ CAv::CAv()
     mVideoLayerState = VIDEO_LAYER_NONE;
     mFdAmVideo = -1;
     mIsTsplayer = true;
-    mSession = INVALID_PLAYER_HDLE;
     mIsTimeshift = false;
     old_dmx = true;
     if (stat("/sys/class/stb/demux0_source", &st) == -1) {
         old_dmx = false;
     }
     mCurAvEvent.timeshiftStarttime = -1;
+#ifdef SUPPORT_ADTV
+    mSession = INVALID_PLAYER_HDLE;
     memset(&play_params, 0, sizeof(play_params));
     memset(&player, 0, sizeof(player));
     memset(&mPids, 0, sizeof(mPids));
     tunnelid = -1;
-#ifdef SUPPORT_ADTV
     memset(&mAdParams, 0, sizeof(mAdParams));
     mAdState = 0;
     mAudioMuteState = 0;
@@ -59,7 +59,9 @@ CAv::CAv()
 CAv::~CAv()
 {
     mIsTsplayer = true;
+#ifdef SUPPORT_ADTV
     mSession = INVALID_PLAYER_HDLE;
+#endif
 }
 
 #ifdef SUPPORT_ADTV
@@ -198,6 +200,7 @@ LOGD ("%s,  av close\n", __FUNCTION__);
 }
 
 //TS_DEMOD or TS_MEMORY
+#ifdef SUPPORT_ADTV
 int CAv::creatPlayer(am_tsplayer_input_source_type mode, int dmx)
 {
     am_tsplayer_init_params stParm;
@@ -282,7 +285,6 @@ int CAv::delPlayer()
     mSession = INVALID_PLAYER_HDLE;
     return 0;
 }
-
 
 DVR_VideoFormat_t CAv::toDvrVideoFormat(int codec)
 {
@@ -428,6 +430,7 @@ am_tsplayer_video_codec CAv::toTsPlayerVideoFormat(int vfmt)
     LOGD("video codec[%d]to fmt(%d)", vfmt, fmt);
     return fmt;
 }
+#endif
 
 int CAv::GetVideoStatus(int *w, int *h, int *fps, int *interlace)
 {

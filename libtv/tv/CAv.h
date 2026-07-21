@@ -150,7 +150,9 @@ public:
 
     int Open();
     int Close();
+#ifdef SUPPORT_ADTV
     int creatPlayer(am_tsplayer_input_source_type mode, int dmx);
+#endif
     int delPlayer();
     int SetVideoWindow(int x, int y, int w, int h);
     int GetVideoStatus(int *w, int *h, int *fps, int *interlace);
@@ -206,10 +208,12 @@ public:
     int getVideoFrameCount();
     int setFEStatus(int value);
     //add for libvr and tsplayer
+#ifdef SUPPORT_ADTV
     DVR_AudioFormat_t toDvrAudioFormat(int codec);
     DVR_VideoFormat_t toDvrVideoFormat(int codec);
     am_tsplayer_audio_codec toTsPlayerAudioFormat(int afmt);
     am_tsplayer_video_codec toTsPlayerVideoFormat(int vfmt);
+#endif
 private:
     static void av_evt_callback ( long dev_no, int event_type, void *param, void *user_data );
 #ifdef SUPPORT_ADTV
@@ -225,10 +229,12 @@ private:
     int mFdAmVideo;
     bool mIsTsplayer;
     bool mIsTimeshift;
+#ifdef SUPPORT_ADTV
     DVR_WrapperPlaybackOpenParams_t play_params;
     DVR_WrapperPlayback_t player;
     am_tsplayer_handle mSession;
     DVR_PlaybackPids_t mPids;
+#endif
     int tunnelid;
 #ifdef SUPPORT_ADTV
     am_tsplayer_audio_params mAdParams;

@@ -44,9 +44,10 @@ public:
 
     int setTimeShiftMode(bool enable, int duration, int size);
     //add for libvr and tsplayer
+#ifdef SUPPORT_ADTV
     DVR_AudioFormat_t toDvrAudioFormat(int codec);
     DVR_VideoFormat_t toDvrVideoFormat(int codec);
-
+#endif
     static const int REC_DEV_TYPE_FE = 0;
     static const int REC_DEV_TYPE_DVR = 1;
     static const int REC_DEV_TYPE_FIFO = 2;
@@ -105,11 +106,11 @@ public:
     AM_TFile_t detachFileHandler();
 
     AM_REC_CreatePara_t mCreateParam;
+#endif
     //for libdvr
     char* getLocation();
     int recordingSegmentSizeKB();
     int rec_state;
-#endif
 private :
 
     char *mId;
@@ -133,7 +134,9 @@ private :
     RecEvent mEvent;
 
     static void rec_evt_cb(long dev_no, int event_type, void *param, void *data);
+#ifdef SUPPORT_ADTV
     static DVR_Result_t RecEventHandler(DVR_RecordEvent_t event, void *params, void *userdata);
+#endif
 };
 
 #endif //_CTVRECORD_H_

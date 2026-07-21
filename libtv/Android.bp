@@ -19,6 +19,27 @@ package {
     default_applicable_licenses: ["vendor_amlogic_common_tv_tvserver_license"],
 }
 
+bootstrap_go_package {
+    name: "soong-libtv",
+    pkgPath: "android/soong/libtv",
+    deps: [
+    "blueprint",
+    "blueprint-pathtools",
+    "soong",
+    "soong-android",
+    "soong-cc",
+    "soong-genrule",
+    ],
+    srcs: [
+        "libtv.go",
+    ],
+    pluginFor: ["soong_build"],
+}
+
+libtv_go_defaults {
+    name: "libtv_go_defaults",
+}
+
 cc_library_shared {
     name: "libtv",
     compile_multilib: "both",
@@ -89,17 +110,17 @@ include_dirs: [
         "vendor.amlogic.hardware.systemcontrol@1.0",
         "vendor.amlogic.hardware.systemcontrol@1.1",
         //"libzvbi",
-        "libam_mw",
-        "libam_adp",
-        "libam_ver",
+        //"libam_mw",
+        //"libam_adp",
+        //"libam_ver",
         "libmediahal_resman",
         "libmediahal_tsplayer",
-        "libamdvr",
+        //"libamdvr",
         "libvideotunnel",
         "libdroidaudioclient",
     ],
     cflags: [
-        "-DSUPPORT_ADTV",
+        //"-DSUPPORT_ADTV",
         "-fPIC",
         "-fsigned-char",
         "-D_POSIX_SOURCE",
@@ -118,14 +139,14 @@ include_dirs: [
         "libz",
         "libtv_utils",
         "libjsoncpp",
-        "libzvbi_static",
+        //"libzvbi_static",
     ],
 
     header_libs: [
         "libaudioclient_headers",
         "libhardware_legacy_headers",
         "av-headers",
-        "libam_dvb_headers",
+        //"libam_dvb_headers",
     ],
 
     export_include_dirs: [

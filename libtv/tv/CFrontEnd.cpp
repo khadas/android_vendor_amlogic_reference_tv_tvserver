@@ -53,6 +53,7 @@ CFrontEnd *CFrontEnd::getInstance()
 
 CFrontEnd::CFrontEnd()
 {
+#ifdef SUPPORT_ADTV
     mFrontDevID = config_get_int(CFG_SECTION_TV, FRONTEND_DTV_DEVICE, FE_DEV_ID);
     mVLFrontDevID = VLFE_DEV_ID;
     mpObserver = NULL;
@@ -69,6 +70,7 @@ CFrontEnd::CFrontEnd()
     mDemuxDevID = -1;
     mTvPlayDevID = -1;
     mCurPara3 = -1;
+#endif
 }
 
 CFrontEnd::~CFrontEnd()

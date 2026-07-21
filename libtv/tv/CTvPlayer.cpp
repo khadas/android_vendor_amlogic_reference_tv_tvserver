@@ -65,6 +65,7 @@ CDTVTvPlayer::~CDTVTvPlayer() {
         recorder->stop(NULL);
     tryCloseTFile();
 }
+#ifdef SUPPORT_ADTV
 DVR_VideoFormat_t CDTVTvPlayer::toDvrVideoFormat(int codec)
 {
    DVR_VideoFormat_t fmt = DVR_VIDEO_FORMAT_MPEG2;
@@ -133,6 +134,7 @@ DVR_AudioFormat_t CDTVTvPlayer::toDvrAudioFormat(int codec)
    LOGD("audio codec[%d]to fmt(%d)", codec, fmt);
    return fmt;
 }
+#endif
 int CDTVTvPlayer::setFEParam(const char *param) {
     LOGD("setFE(%s)", toReadable(param));
     if (mFEParam)

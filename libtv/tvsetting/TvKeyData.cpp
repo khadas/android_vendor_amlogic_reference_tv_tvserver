@@ -30,7 +30,7 @@
 #include "../tvin/CTvin.h"
 
 #include "TvKeyData.h"
-
+#include "tvutils.h"
 
 static unsigned char mHDCPKeyDefHeaderBuf[CC_HDCP_KEY_HEAD_SIZE] = {
     //40 bytes

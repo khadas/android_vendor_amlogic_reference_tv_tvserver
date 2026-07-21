@@ -19,7 +19,7 @@
 #ifdef SUPPORT_ADTV
 #include "../tv/CFrontEnd.h"
 #endif
-
+#include "../tv/CTvEv.h"
 using namespace android;
 
 #define SYS_VFM_MAP_PATH                               "/sys/class/vfm/map"
