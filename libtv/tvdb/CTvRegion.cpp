@@ -41,6 +41,7 @@ CTvRegion CTvRegion::selectByID()
 
 int CTvRegion::getChannelListByName(char *name, Vector<sp<CTvChannel> > &vcp)
 {
+#ifdef SUPPORT_ADTV
     if (name == NULL)
         return -1;
 
@@ -92,10 +93,14 @@ int CTvRegion::getChannelListByName(char *name, Vector<sp<CTvChannel> > &vcp)
     c.close();
 
     return size;
+#else
+    return 0;
+#endif
 }
 
 int CTvRegion::getChannelListByNameAndFreqRange(char *name, int beginFreq, int endFreq, Vector<sp<CTvChannel> > &vcp)
 {
+#ifdef SUPPORT_ADTV
     if (name == NULL)
         return -1;
     int ret = 0;
@@ -146,6 +151,9 @@ int CTvRegion::getChannelListByNameAndFreqRange(char *name, int beginFreq, int e
 
     c.close();
     return ret;
+#else
+    return 0;
+#endif
 }
 
 char* CTvRegion::getTvCountry()
@@ -174,6 +182,7 @@ Vector<String8> CTvRegion::getAllCountry()
 
 int CTvRegion::getLogicNumByNameAndfreq(char *name, int freq)
 {
+#ifdef SUPPORT_ADTV
     int ret = 0;
     int col = 0;
 
@@ -194,5 +203,8 @@ int CTvRegion::getLogicNumByNameAndfreq(char *name, int freq)
     c.close();
 
     return ret;
+#else
+    return 0;
+#endif
 }
 

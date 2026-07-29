@@ -168,6 +168,7 @@ void CTvDimension::setUSPGAllLockStatus(String8 abbrev, int lock)
 
 void CTvDimension::selectByID(CTvDimension &dm, int id)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd = String8("select * from dimension_table where evt_table.db_id = ") + String8::format("%d", id);
     CTvDatabase::Cursor c;
     CTvDatabase::GetTvDb()->select(cmd, c);
@@ -181,11 +182,12 @@ void CTvDimension::selectByID(CTvDimension &dm, int id)
         return;
     }
     c.close();
-
+#endif
 }
 
 void CTvDimension::selectByRatingRegion(CTvDimension &dm, int ratingRegionID)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd = String8("select * from dimension_table where rating_region = ") + String8::format("%d", ratingRegionID);
     CTvDatabase::Cursor c;
     CTvDatabase::GetTvDb()->select(cmd, c);
@@ -199,10 +201,12 @@ void CTvDimension::selectByRatingRegion(CTvDimension &dm, int ratingRegionID)
         return;
     }
     c.close();
+#endif
 }
 
 int CTvDimension::selectByIndex(CTvDimension &dm, int ratingRegionID, int index)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd = String8("select * from dimension_table where rating_region = ") + String8::format("%d", ratingRegionID);
     cmd += String8(" and index_j=") + String8::format("%d", index);
     CTvDatabase::Cursor c;
@@ -217,12 +221,13 @@ int CTvDimension::selectByIndex(CTvDimension &dm, int ratingRegionID, int index)
         return -1;
     }
     c.close();
-
+#endif
     return 0;
 }
 
 void CTvDimension::selectByName(CTvDimension &dm, int ratingRegionID, String8 dimensionName)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd = String8("select * from dimension_table where rating_region = ") + String8::format("%d", ratingRegionID);
     cmd += String8(" and name='") + dimensionName + String8("'");
     CTvDatabase::Cursor c;
@@ -237,7 +242,7 @@ void CTvDimension::selectByName(CTvDimension &dm, int ratingRegionID, String8 di
         return;
     }
     c.close();
-
+#endif
     return;
 }
 
@@ -377,6 +382,7 @@ String8 CTvDimension::getText(int valueIndex)
 
 void CTvDimension::setLockStatus(int valueIndex, int status)
 {
+#ifdef SUPPORT_ADTV
     int len = getDefinedValue();
     if (valueIndex >= len)
         return;
@@ -388,6 +394,7 @@ void CTvDimension::setLockStatus(int valueIndex, int status)
 
         CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
     }
+#endif
 }
 
 void CTvDimension::setLockStatus(int status[])
@@ -466,6 +473,7 @@ String8 CTvDimension::getCurText()
 void CTvDimension::insertNewDimension(const int region, String8 regionName, String8 name,
                                       int indexj, int *lock, const char **abbrev, const char **text, int size)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd = String8("insert into dimension_table(rating_region,rating_region_name,name,graduated_scale,");
     cmd += String8("values_defined,index_j,version,abbrev0,text0,locked0,abbrev1,text1,locked1,abbrev2,text2,locked2,");
     cmd += String8("abbrev3,text3,locked3,abbrev4,text4,locked4,abbrev5,text5,locked5,abbrev6,text6,locked6,");
@@ -487,12 +495,14 @@ void CTvDimension::insertNewDimension(const int region, String8 regionName, Stri
 
     cmd += String8(")");
     CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
+#endif
 }
 /**
  * ??????Standard ATSC V-Chip Dimensions
  */
 void CTvDimension::builtinAtscDimensions()
 {
+#ifdef SUPPORT_ADTV
     CTvDatabase::GetTvDb()->exeSql("delete from dimension_table");
 
     /* Add U.S. Rating region 0x1 */
@@ -560,12 +570,17 @@ void CTvDimension::builtinAtscDimensions()
                        String8("Canadian English Language Rating"), 0, clock0, cabbrev0, ctext0, sizeof(clock0) / sizeof(int));
     insertNewDimension(CTvDimension::REGION_CANADA, String8("Canada"),
                        String8("Codes francais du Canada"),      1, clock1, cabbrev1, ctext1, sizeof(clock1) / sizeof(int));
+#endif
 }
 
 int CTvDimension::isDimensionTblExist()
 {
+#ifdef SUPPORT_ADTV
     String8 cmd = String8("select * from dimension_table");
     CTvDatabase::Cursor c;
     CTvDatabase::GetTvDb()->select(cmd, c);
     return c.moveToFirst();
+#else
+    return 0;
+#endif
 }

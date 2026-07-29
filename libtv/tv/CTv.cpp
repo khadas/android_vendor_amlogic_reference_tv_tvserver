@@ -145,7 +145,9 @@ CTv::CTv():mTvDmx(0), mTvDmx1(1), mTvDmx2(2)
     sqlite3_soft_heap_limit(8 * 1024 * 1024);
     // Initialize SQLite.
     sqlite3_initialize();
+#ifdef SUPPORT_ADTV
     CTvDatabase::GetTvDb()->InitTvDb ( TV_DB_PATH );
+#endif
     mSysClient = SysClientcallback::getInstance();
     mSysClient->setObserver(this);
 #ifdef SUPPORT_ADTV
@@ -3114,7 +3116,11 @@ int CTv::Tv_SSMRestoreDefaultSetting()
 
 int CTv::clearDbAllProgramInfoTable()
 {
+#ifdef SUPPORT_ADTV
     return CTvDatabase::GetTvDb()->clearDbAllProgramInfoTable();
+#else
+    return 0;
+#endif
 }
 
 int CTv::Tv_SSMFacRestoreDefaultSetting()

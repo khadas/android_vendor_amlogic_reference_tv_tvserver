@@ -52,6 +52,7 @@ int CTvBooking::InitFromCursor(CTvDatabase::Cursor &c)
 
 int CTvBooking::selectByID(int id, CTvBooking &CtvBook)
 {
+#ifdef SUPPORT_ADTV
     CTvDatabase::Cursor c;
     String8 sql;
 
@@ -65,11 +66,13 @@ int CTvBooking::selectByID(int id, CTvBooking &CtvBook)
     }
 
     c.close();
+#endif
     return 0;
 }
 
 int CTvBooking::getBookedEventList(Vector<sp<CTvBooking> > &vBv)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd;
 
     cmd = String8("select * from booking_table  order by start");
@@ -89,12 +92,14 @@ int CTvBooking::getBookedEventList(Vector<sp<CTvBooking> > &vBv)
     }
 
     c.close();
+#endif
     return 0;
 
 }
 
 int CTvBooking::bookProgram(CTvProgram &prog, CTvEvent &evt)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd;
     String8 progName = String8(prog.getName());
     String8 evtName = String8(evt.getName());
@@ -114,24 +119,26 @@ int CTvBooking::bookProgram(CTvProgram &prog, CTvEvent &evt)
           + String8(" , , , , , , , , , , , , ,)");
 
     CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
-
+#endif
     return 0;
 }
 
 int CTvBooking::deleteBook(int evtIdFlag)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd;
 
     cmd = String8("delete from booking_table where db_evt_id=")
           + String8::format("%d", evtIdFlag);
 
     CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
-
+#endif
     return 0;
 }
 
 int CTvBooking::bookEvent(int evtId, bool bBookFlag)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd;
 
     cmd = String8("update evt_table set sub_flag=") + String8::format("%d", bBookFlag)
@@ -150,7 +157,7 @@ int CTvBooking::bookEvent(int evtId, bool bBookFlag)
     } else {
         deleteBook(evtId);
     }
-
+#endif
     return 0;
 
 }

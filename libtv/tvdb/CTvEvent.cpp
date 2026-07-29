@@ -88,6 +88,7 @@ void CTvEvent::InitFromCursor(CTvDatabase::Cursor &c)
 //id; CTvChannel.MODE_ATSC sourceid   , other   id
 int CTvEvent::getProgPresentEvent(int progSrc, int progID, long nowTime, CTvEvent &ev)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd;
     CTvDatabase::Cursor c;
 
@@ -111,12 +112,13 @@ int CTvEvent::getProgPresentEvent(int progSrc, int progID, long nowTime, CTvEven
     }
 
     c.close();
-
+#endif
     return 0;
 }
 
 int CTvEvent::getProgScheduleEvents(int progSrc, int progID, long start, long duration, Vector<sp<CTvEvent> > &vEv)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd;
     long begin = start;
     long end   = start + duration;
@@ -146,10 +148,12 @@ int CTvEvent::getProgScheduleEvents(int progSrc, int progID, long start, long du
     }
 
     c.close();
+#endif
     return 0;
 }
 int CTvEvent::getATVProgEvent(int progSrc, int progID, CTvEvent &ev)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd;
     CTvDatabase::Cursor c;
 
@@ -175,18 +179,21 @@ int CTvEvent::getATVProgEvent(int progSrc, int progID, CTvEvent &ev)
     }
 
     c.close();
-
+#endif
     return 0;
 }
 
 int CTvEvent::CleanAllEvent()
 {
+#ifdef SUPPORT_ADTV
     CTvDatabase::GetTvDb()->exeSql("delete from evt_table");
+#endif
     return 0;
 }
 
 int CTvEvent::selectByID(int id, CTvEvent &evt)
 {
+#ifdef SUPPORT_ADTV
     CTvDatabase::Cursor c;
     String8 sql;
 
@@ -200,18 +207,20 @@ int CTvEvent::selectByID(int id, CTvEvent &evt)
     }
 
     c.close();
+#endif
     return 0;
 }
 
 int CTvEvent::bookEvent(int evtId, bool bBookFlag)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd;
 
     cmd = String8("update evt_table set sub_flag=") + String8::format("%d", bBookFlag)
           + String8(" where event_id=") + String8::format("%d", evtId);
 
     CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
-
+#endif
     return 0;
 }
 

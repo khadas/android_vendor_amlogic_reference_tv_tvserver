@@ -239,6 +239,7 @@ Vector<CTvChannel> CTvChannel::tvChannelList(int sat_id __unused)
 
 int CTvChannel::selectByID(int cid, CTvChannel &channel)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd = String8("select * from ts_table where ts_table.db_id = ") + String8::format("%d", cid);
     CTvDatabase::Cursor c;
     CTvDatabase::GetTvDb()->select(cmd, c);
@@ -250,7 +251,7 @@ int CTvChannel::selectByID(int cid, CTvChannel &channel)
         return -1;
     }
     c.close();
-
+#endif
     return 0;
 }
 
@@ -260,6 +261,7 @@ int CTvChannel::SelectByFreq(int freq, CTvChannel &channel)
     CTvDatabase::Cursor c;
     int iOutRet = 0;
 
+#ifdef SUPPORT_ADTV
     do {
         cmd = String8("select * from ts_table where ts_table.freq = ") + String8::format("%d", freq);
         CTvDatabase::GetTvDb()->select(cmd, c);
@@ -276,6 +278,7 @@ int CTvChannel::SelectByFreq(int freq, CTvChannel &channel)
     } while (false);
 
     c.close();
+#endif
     return iOutRet;
 }
 
@@ -286,6 +289,7 @@ int CTvChannel::DeleteBetweenFreq(int beginFreq, int endFreq)
     int iOutRet = 0;
     CTvChannel channel;
 
+#ifdef SUPPORT_ADTV
     do {
         cmd = String8("select * from ts_table where ts_table.freq >= ") + String8::format("%d", beginFreq)
               + String8("and ts_table.freq <= ") + String8::format("%d", endFreq);
@@ -304,18 +308,22 @@ int CTvChannel::DeleteBetweenFreq(int beginFreq, int endFreq)
     } while (false);
 
     c.close();
+#endif
     return iOutRet;
 }
 
 int CTvChannel::CleanAllChannelBySrc(int src)
 {
+#ifdef SUPPORT_ADTV
     String8 cmd = String8("delete from ts_table where src = ") + String8::format("%d", src);
     CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
+#endif
     return 0;
 }
 
 int CTvChannel::getChannelListBySrc(int src, Vector< sp<CTvChannel> > &v_channel)
 {
+#ifdef SUPPORT_ADTV
     CTvDatabase::Cursor c;
     CTvChannel *channel;
     do {
@@ -331,20 +339,20 @@ int CTvChannel::getChannelListBySrc(int src, Vector< sp<CTvChannel> > &v_channel
             break;
         }
     } while (false);
-
+#endif
     return 0;
 }
 
 int CTvChannel::updateByID(int progID, int std, int freq, int fineFreq)
 {
-
+#ifdef SUPPORT_ADTV
     String8 cmd = String8("update ts_table set std = ") + String8::format("%d", std) +
                   String8(", freq = ") + String8::format("%d", freq) +
                   String8(", flags = ") + String8::format("%d", fineFreq) +
                   String8(" where ts_table.db_id = ") + String8::format("%d", progID);
     LOGD("%s, cmd = %s\n", "TV", cmd.c_str());
     CTvDatabase::GetTvDb()->exeSql(cmd.c_str());
-
+#endif
     return 0;
 }
 
