@@ -2832,6 +2832,17 @@ void CTv::onSourceConnect(int source_type, int connect_status)
     ev.mSourceInput = source_type;
     ev.connectionState = connect_status;
     sendTvEvent(ev);
+
+    int hdmi_ext = -1;
+    char value[PROPERTY_VALUE_MAX] = {0};
+    if (property_get("vendor.tv.hdmi.port.extension.en", value, NULL) > 0) {
+        hdmi_ext = atoi(value);
+    }
+    LOGD("[%s] hdmi_ext is %d\n", __FUNCTION__, hdmi_ext);
+    if (hdmi_ext == 1 && connect_status  == 0 &&
+        ( source_type <= SOURCE_HDMI4 && source_type >= SOURCE_HDMI1 )) {
+        mHDMIRxManager.HdmiRxUpdateSwitchStatus(true);
+    }
 }
 
 int CTv::GetSourceConnectStatus(tv_source_input_t source_input)
@@ -3895,6 +3906,7 @@ int CTv::SetHdmiEdidVersion(tv_hdmi_port_id_t port, tv_hdmi_edid_version_t versi
         sprintf(tmp, "%x", setValue);
         setBootEnv(UBOOTENV_EDID_VERSION, tmp);
         SSMSetHDMIEdidVersion(tmp);
+        mHDMIRxManager.HdmiRxUpdateSwitchStatus(false);
         if (mIsLoadEdidWithPort) {
             mHDMIRxManager.HdmiRxEdidUpdateWithPort(portId);
         } else {

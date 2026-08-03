@@ -181,4 +181,30 @@ int CHDMIRxManager::HdmiRxGetFrLimit()
     return ret;
 }
 
+int CHDMIRxManager::HdmiRxUpdateSwitchStatus(bool unplug)
+{
+    if (m_hdmi_fd == -1) {
+        RX_OpenModule();
+    }
+    int hdmi_ext = -1;
+    char value[PROPERTY_VALUE_MAX] = {0};
+    if (property_get("vendor.tv.hdmi.port.extension.plugin", value, NULL) > 0) {
+        hdmi_ext = atoi(value);
+    }
+    LOGD("[%s] hdmi_ext is %d\n", __FUNCTION__, hdmi_ext);
+
+    unsigned char parm = 0;
+    if (unplug) {
+        parm = 0;
+    } else {
+        parm = (hdmi_ext == 1) ? 1 : 0;
+    }
+    int tmp_ret = ioctl(m_hdmi_fd, HDMI_IOC_SET_SWITCH_STS, &parm);
+    if (tmp_ret < 0) {
+        LOGE("%s, error: (%s)!\n", __FUNCTION__, strerror ( errno ));
+    }
+
+    return 0;
+}
+
 

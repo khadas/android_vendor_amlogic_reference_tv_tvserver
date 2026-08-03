@@ -24,6 +24,7 @@
 #define HDMI_IOC_HDCP_GET_KSV _IOR(HDMI_IOC_MAGIC, 0x09, struct _hdcp_ksv)
 #define HDMI_IOC_EDID_UPDATE_WITH_PORT _IOW(HDMI_IOC_MAGIC, 0x13, unsigned char)
 #define HDMI_IOC_GET_FR_LIMIT	_IOR(HDMI_IOC_MAGIC, 0x1c, unsigned char)
+#define HDMI_IOC_SET_SWITCH_STS _IOW(HDMI_IOC_MAGIC, 0x1e, unsigned char)
 
 
 #define CS_HDMIRX_DEV_PATH         "/dev/hdmirx0"
@@ -48,6 +49,7 @@ class CHDMIRxManager {
         int CalHdmiPortCecPhysicAddr();
         int SetHdmiPortCecPhysicAddr();
         int HdmiRxGetFrLimit();
+        int HdmiRxUpdateSwitchStatus(bool unplug);
 
     private:
         int RX_OpenModule();
